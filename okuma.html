@@ -509,6 +509,108 @@ body.reading #pages { height: auto; min-height: 0; overflow: auto; padding: 12px
 .xtools { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
 .sh-bot.x { justify-content: space-between; gap: 8px; }
 .sh-bot { display: flex; justify-content: flex-end; padding: 8px 12px; border-top: 1px solid var(--line); }
+/* ===== Projeler, iskelet ve Gemini önerileri ===== */
+.projbtn { display: inline-flex; align-items: center; gap: 8px; height: 44px; max-width: min(300px, 32vw); min-width: 0; flex: 0 1 auto; padding: 0 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font: 600 .97rem var(--serif); cursor: pointer; }
+.projbtn strong { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.projbtn svg { width: 16px; height: 16px; flex: none; color: var(--muted); }
+@media (max-width: 899px) { .projbtn { max-width: 44vw; } }
+.pitem span { display: flex; flex-direction: column; min-width: 0; gap: 2px; }
+.pitem b { font: 600 1rem/1.3 var(--serif); }
+.pitem em { font: 400 .82rem var(--sans); color: var(--muted); font-style: normal; }
+textarea.short { min-height: 88px; font-family: var(--sans); font-size: .97rem; }
+#pjSkel, #bulkText { font-family: var(--sans); font-size: .95rem; }
+.skprev { margin-top: 10px; border: 1px solid var(--line); border-radius: 10px; max-height: 55vh; overflow: auto; background: var(--sunk); }
+.skprev:empty { display: none; }
+.skhead { padding: 8px 10px; font-size: .86rem; color: var(--muted); border-bottom: 1px solid var(--line); }
+.skrow { display: flex; gap: 10px; align-items: flex-start; padding: 6px 10px; border-bottom: 1px solid var(--line); }
+.skrow:last-child { border-bottom: 0; }
+.skrow button { flex: none; font: 600 .74rem var(--sans); border-radius: 99px; border: 1px solid var(--line); background: var(--surface); color: var(--muted); padding: 3px 8px; min-height: 30px; width: 96px; cursor: pointer; }
+.skrow.h button { background: var(--ink); color: var(--surface); border-color: var(--ink); }
+.skrow span { flex: 1; min-width: 0; overflow-wrap: anywhere; padding-top: 4px; line-height: 1.4; }
+.skrow.h span { font: 600 .98rem/1.35 var(--serif); }
+.skrow.g span { color: var(--muted); font-size: .9rem; }
+.skrow.l2 span { padding-left: 14px; } .skrow.l3 span { padding-left: 28px; } .skrow.l4 span { padding-left: 42px; }
+.skrow.g span { padding-left: calc(var(--gi, 0px) + 14px); }
+.skrow.g.l2 span { padding-left: 28px; } .skrow.g.l3 span { padding-left: 42px; } .skrow.g.l4 span { padding-left: 56px; }
+
+/* Başlıklar sayfası: iskelet ve Gemini'nin anladığı */
+.orow { display: block; padding: 8px 0; }
+.orow-top { display: flex; gap: 6px; align-items: center; }
+.orow .guide { display: block; width: calc(100% - 92px); margin: 6px 0 0 92px; min-height: 40px; resize: none; overflow: hidden; font: .9rem/1.45 var(--sans); background: var(--surface); }
+.orow .hmap { margin: 6px 0 0 92px; font-size: .86rem; color: var(--muted); }
+.orow .hmap summary { cursor: pointer; color: var(--accent); padding: 4px 0; }
+.orow .hmap.old summary { color: var(--muted); }
+.hmap dl { margin: 4px 0 0; padding: 8px 10px; background: var(--sunk); border-radius: 8px; }
+.hmap dt { font-weight: 600; color: var(--ink); margin-top: 6px; }
+.hmap dt:first-child { margin-top: 0; }
+.hmap dd { margin: 0; }
+@media (max-width: 700px) { .orow .guide, .orow .hmap { width: 100%; margin-left: 0; } }
+
+/* Makale sayfası: Gemini kutusu */
+#aiBox h2 { display: flex; align-items: center; gap: 8px; }
+#aiBox .btns { margin-top: 8px; }
+.airun, #aiRunLine { color: var(--accent); font-weight: 500; font-size: .92rem; margin: 6px 0 0; }
+.airun::before, #aiRunLine::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: currentColor; margin-right: 8px; vertical-align: middle; animation: aipulse 1.2s ease-in-out infinite; }
+@keyframes aipulse { 50% { opacity: .25; } }
+
+/* Öneriler */
+.aisum h3 { font: 650 1.05rem var(--serif); margin: 0 0 6px; }
+.aisum h3 + .cov { margin-top: 2px; }
+.aisum .lead { font: 1.02rem/1.55 var(--serif); margin: 0; }
+.aisum .meta { margin: 6px 0 12px; }
+.aisum .warn { margin: 0 0 12px; }
+.cov { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 8px; }
+.cov button { display: inline-flex; align-items: center; gap: 6px; font: 500 .86rem var(--sans); border: 1px solid var(--line); background: var(--sunk); color: var(--ink); border-radius: 99px; padding: 5px 11px; min-height: 36px; cursor: pointer; text-align: left; }
+.cov button b { font-weight: 650; font-variant-numeric: tabular-nums; color: var(--muted); }
+.cov button[aria-pressed="true"] { background: var(--ink); color: var(--surface); border-color: var(--ink); }
+.cov button[aria-pressed="true"] b { color: var(--surface); }
+.nocov { font-size: .88rem; color: var(--muted); }
+.nocov summary { cursor: pointer; }
+.nocov p { margin: 6px 0 0; }
+.aisumc { font-size: .9rem; margin: 0 0 10px; }
+.aisumc summary { cursor: pointer; color: var(--accent); }
+.aisumc p { font-family: var(--serif); margin: 6px 0 0; }
+.aibar { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; justify-content: space-between; margin: 6px 0 10px; }
+.aibar .seg2 { margin: 0; }
+.aibar .seg2 button { font-variant-numeric: tabular-nums; }
+.compact .aibar .seg2 { display: flex; width: 100%; }
+.compact .aibar .seg2 button { flex: 1; padding: 8px 6px; }
+.sug { border: 1px solid var(--line); border-left: 5px solid var(--line); border-radius: 10px; background: var(--surface); padding: 12px 14px; margin-bottom: 10px; }
+.sug.c3 { border-left-color: var(--ok); }
+.sug.c2 { border-left-color: var(--mark); }
+.sug.c1 { border-left-color: color-mix(in srgb, var(--muted) 50%, var(--line)); }
+.sug-top { display: flex; justify-content: space-between; gap: 8px; font-size: .8rem; color: var(--muted); margin-bottom: 6px; }
+.sug-top .conf { font-weight: 650; }
+.sug.c3 .conf { color: var(--ok); }
+.sug-text { margin: 0; font: 1rem/1.6 var(--serif); display: -webkit-box; -webkit-line-clamp: 8; -webkit-box-orient: vertical; overflow: hidden; }
+.sug-text.open { display: block; }
+.sug .more { font-size: .86rem; }
+.sug p { margin: 8px 0 0; font-size: .92rem; line-height: 1.5; }
+.sug .lbl { font-weight: 650; }
+.sug-ozet { padding: 8px 10px; background: var(--sunk); border-radius: 8px; }
+.sug .slot { display: block; color: var(--muted); font-size: .86rem; margin-top: 3px; }
+.sug-alt { margin-top: 8px; font-size: .9rem; }
+.sug .chip { font: 500 .86rem var(--sans); border: 1px dashed color-mix(in srgb, var(--accent) 60%, var(--line)); background: none; color: var(--accent); border-radius: 99px; padding: 4px 10px; min-height: 34px; cursor: pointer; margin: 2px 4px 2px 0; }
+.sug .fark { display: block; color: var(--muted); font-size: .86rem; margin-top: 2px; }
+.sug-new { margin-top: 8px; padding: 8px 10px; border-radius: 8px; background: color-mix(in srgb, var(--mark) 16%, var(--surface)); font-size: .9rem; }
+.sug-new .btn { min-height: 38px; padding: 6px 12px; margin-top: 6px; }
+.sug-act { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 12px; }
+.sug-act select { flex: 1 1 220px; width: auto; min-width: 0; font-weight: 500; }
+.compact .sug-act select { flex-basis: 100%; }
+.sug-done { color: var(--ok); font-weight: 500; }
+.sug.done { background: color-mix(in srgb, var(--ok) 6%, var(--surface)); }
+.sug.skipped { opacity: .6; }
+.sug.skipped .sug-text { -webkit-line-clamp: 2; }
+#dAI .sug { padding: 10px 12px; }
+#dAI .sug-text { font-size: .95rem; -webkit-line-clamp: 6; }
+#noteCard .ptabs { display: flex; margin: 0 0 12px; }
+#noteCard .ptabs button { flex: 1; }
+#vAI .vhead { align-items: flex-end; }
+#vAI .vhead h2 { font: 650 1.35rem/1.3 var(--serif); }
+.flash { animation: flash 2.6s ease; }
+@keyframes flash { 0%, 35% { background-color: color-mix(in srgb, var(--mark) 45%, transparent); } 100% { background-color: transparent; } }
+.page.flash { animation: none; box-shadow: 0 0 0 3px var(--mark); }
+@media (prefers-reduced-motion: reduce) { .flash, .airun::before, #aiRunLine::before { animation: none; } }
 </style>
 </head>
 <body data-pane="side">
@@ -516,6 +618,7 @@ body.reading #pages { height: auto; min-height: 0; overflow: auto; padding: 12px
   <header class="topbar">
     <button id="paneToggle" class="tb only-narrow" type="button">Kaynaklar</button>
     <div class="brand">Okuma</div>
+    <button id="projBtn" class="projbtn" type="button" aria-label="Projeyi değiştir"><strong id="projName"></strong><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
     <label class="gsearch"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="libSearch" type="search" placeholder="Kaynaklarda ara" aria-label="Kaynaklarda ara"></label>
     <div class="spacer"></div>
     <div id="statWidget" class="pills" role="group" aria-label="Bugünkü çalışman"></div>
@@ -621,6 +724,13 @@ body.reading #pages { height: auto; min-height: 0; overflow: auto; padding: 12px
             </div>
             <p id="pdfMsg" class="hint" aria-live="polite"></p>
           </section>
+          <section class="card" id="aiBox">
+            <h2>Gemini önerileri</h2>
+            <p class="hint" id="aiState" style="margin-top:0"></p>
+            <p id="aiRunLine" aria-live="polite" hidden></p>
+            <div class="btns"><button id="aiOpen" class="btn primary" type="button" hidden>Önerileri incele</button><button id="aiRun" class="btn" type="button">Gemini ile analiz et</button></div>
+            <p id="aiMsg" class="hint err-text" aria-live="polite"></p>
+          </section>
         </div>
         <section class="card">
           <h2>Notlar</h2>
@@ -630,19 +740,63 @@ body.reading #pages { height: auto; min-height: 0; overflow: auto; padding: 12px
       </div>
     </section>
 
+    <!-- Proje -->
+    <section class="view" id="vProject" hidden>
+      <section class="card" style="max-width:760px">
+        <h2 id="pjTitle">Yeni proje</h2>
+        <p class="hint" style="margin-top:0">Tez, makale, kitap bölümü… Her projenin kendi başlıkları, kaynakları ve notları olur.</p>
+        <label for="pjName">Projenin adı</label>
+        <input id="pjName" type="text" placeholder="ör. Şizofrenide bilişsel davranışçı terapi">
+        <label>Türü</label>
+        <div class="themes" id="pjType" role="group" aria-label="Proje türü"></div>
+        <label for="pjAim">Konusu ve amacı</label>
+        <textarea id="pjAim" class="short" placeholder="Bir iki cümle: neyi araştırıyorsun, hangi soruya cevap arıyorsun, hangi örneklem ya da dönem? Gemini kaynakları okurken buna bakar."></textarea>
+        <div id="pjSkelBox">
+          <label for="pjSkel">Başlıklar ve içerik iskeleti</label>
+          <p class="hint" style="margin-top:0">Başlıkları ve her başlığın altına o bölümde neler olacağını yapıştır. Numaralı (1., 1.1.) ya da BÜYÜK HARFLİ satırlar başlık sayılır; altındaki madde ve cümleler o başlığın iskeletidir. Önizlemede bir satırın türü yanlışsa üstüne dokunup düzelt.</p>
+          <textarea id="pjSkel" placeholder="1. GİRİŞ&#10;Problem, amaç ve önem anlatılacak.&#10;1.1. Araştırmanın Amacı&#10;- Çalışmanın hangi soruya cevap aradığı&#10;2. KAVRAMSAL ÇERÇEVE&#10;2.1. Şizofreni&#10;- Tanım ve DSM-5 ölçütleri&#10;- Yaygınlık ve risk etkenleri"></textarea>
+          <div id="pjPreview" class="skprev"></div>
+        </div>
+        <p class="hint" id="pjEditHint" hidden>Başlıkları ve iskeleti <button type="button" class="btn link" id="pjGoOutline">Başlıklar</button> sayfasında düzenleyebilirsin.</p>
+        <div class="btns">
+          <button id="pjSave" class="btn primary" type="button">Projeyi oluştur</button>
+          <button id="pjCancel" class="btn" type="button">Vazgeç</button>
+          <button id="pjDelete" class="btn" type="button" hidden style="margin-left:auto;color:var(--err)">Projeyi sil</button>
+        </div>
+        <p id="pjMsg" class="hint" aria-live="polite"></p>
+      </section>
+    </section>
+
+    <!-- Gemini önerileri -->
+    <section class="view" id="vAI" hidden>
+      <button class="btn link" type="button" id="aiBack">‹ Kaynağa dön</button>
+      <div class="vhead">
+        <div style="min-width:0"><div class="crumb">Gemini önerileri · <span id="aiCite"></span></div><h2 id="aiTitle"></h2></div>
+        <div class="btns" style="margin:0"><button id="aiRead" class="btn" type="button">Okuyarak incele</button><button id="aiRerun" class="btn" type="button">Yeniden analiz et</button></div>
+      </div>
+      <p id="aiRunMsg" class="hint err-text" aria-live="polite"></p>
+      <div id="aiBody"></div>
+    </section>
+
     <!-- Başlıklar -->
     <section class="view" id="vOutline" hidden>
-      <div class="vhead"><h2>Başlıklar</h2><span class="hint" id="outlineInfo"></span></div>
+      <div class="vhead"><h2>Başlıklar ve iskelet</h2><span class="hint" id="outlineInfo"></span></div>
+      <section class="card" id="mapCard">
+        <h2>Gemini'nin başlık haritası</h2>
+        <p class="hint" id="mapState" style="margin-top:0"></p>
+        <div class="btns"><button id="mapRun" class="btn" type="button">Gemini başlıkları öğrensin</button></div>
+      </section>
       <section class="card">
-        <p class="hint" style="margin-top:0">Tezinin ana ve alt başlıkları. Sırasını oklarla, düzeyini ‹ › ile değiştirebilirsin. Bir başlığın adını değiştirirsen o başlıktaki notlar da yeni adla görünür.</p>
+        <p class="hint" style="margin-top:0">Projenin ana ve alt başlıkları ve her başlığın altında neler olması gerektiği. Gemini kaynakları bu iskelete göre okur: iskelet ne kadar net olursa öneriler o kadar isabetli olur. Sırayı oklarla, düzeyi ‹ › ile değiştirebilirsin.</p>
         <ol id="olist"></ol>
         <div class="btns">
           <button id="addH" class="btn primary" type="button">+ Başlık ekle</button>
-          <button id="bulkOpen" class="btn" type="button">Listeyi yapıştır</button>
+          <button id="bulkOpen" class="btn" type="button">İskeleti yapıştır</button>
         </div>
         <div id="bulkBox" hidden>
-          <label for="bulkText">Her satıra bir başlık. Numaralar (1., 1.1., 1.1.1.) ya da satır başındaki boşluk alt başlığı belirler.</label>
-          <textarea id="bulkText" placeholder="1. GİRİŞ&#10;1.1. Araştırmanın Amacı&#10;1.2. Araştırmanın Önemi&#10;2. KAVRAMSAL ÇERÇEVE&#10;2.1. Şizofreni"></textarea>
+          <label for="bulkText">Başlıkları ve altlarına o bölümde neler olacağını yapıştır. Numaralı (1., 1.1.) ya da BÜYÜK HARFLİ satırlar başlık sayılır; altındaki madde ve cümleler o başlığın iskeletidir. Önizlemede bir satırın türü yanlışsa üstüne dokunup düzelt.</label>
+          <textarea id="bulkText" placeholder="1. GİRİŞ&#10;Problem, amaç ve önem anlatılacak.&#10;1.1. Araştırmanın Amacı&#10;- Çalışmanın hangi soruya cevap aradığı&#10;2. KAVRAMSAL ÇERÇEVE&#10;2.1. Şizofreni&#10;- Tanım ve DSM-5 ölçütleri&#10;- Yaygınlık ve risk etkenleri"></textarea>
+          <div id="bulkPreview" class="skprev"></div>
           <div class="btns"><button id="bulkAdd" class="btn primary" type="button">Listeye ekle</button><button id="bulkCancel" class="btn" type="button">Vazgeç</button></div>
         </div>
       </section>
@@ -707,6 +861,9 @@ body.reading #pages { height: auto; min-height: 0; overflow: auto; padding: 12px
           <div><label for="gModel">Model</label><input id="gModel" type="text" list="gModels" spellcheck="false" autocapitalize="off"></div>
           <div><label for="gFallback">Günlük kota bitince</label><input id="gFallback" type="text" list="gModels" spellcheck="false" autocapitalize="off"></div>
         </div>
+        <label for="gAModel">Okuma analizi modeli</label>
+        <input id="gAModel" type="text" list="gModels" spellcheck="false" autocapitalize="off">
+        <p class="hint">Kaynakları okuyup paragrafları başlıklara dağıtan model. Daha güçlü bir model daha isabetli karar verir; çeviri için yukarıdaki hafif model yeterli.</p>
         <datalist id="gModels"><option value="gemini-2.5-flash-lite"></option><option value="gemini-2.5-flash"></option></datalist>
         <p class="hint">Ücretsiz katmanda dakikalık ve günlük istek sınırı var. Uygulama istekleri araya bekleme koyarak gönderir, çevirdiklerini saklar ve aynı metni ikinci kez çevirmez. Ücretsiz katmanda gönderilen metinler Google tarafından ürün geliştirmede kullanılabilir; gizli belgeleri çevirme.</p>
         <div class="btns"><button id="gSave" class="btn primary" type="button">Kaydet</button><button id="gTest" class="btn" type="button">Anahtarı dene</button><button id="gDel" class="btn" type="button">Anahtarı sil</button></div>
@@ -755,8 +912,10 @@ body.reading #pages { height: auto; min-height: 0; overflow: auto; padding: 12px
     <div id="pages"><div id="pinner"></div></div>
     <section class="card" id="noteCard">
       <div class="notehead"><h2>Notlar <small id="dCite"></small></h2><button id="noteClose" class="tb" type="button">Okumaya dön</button></div>
+      <div class="seg2 ptabs" role="group" aria-label="Panel"><button type="button" data-pt="notes" aria-pressed="true">Notlarım</button><button type="button" data-pt="ai" aria-pressed="false">Gemini önerileri</button></div>
       <div data-form="d"></div>
       <div id="dNotes"></div>
+      <div id="dAI" hidden></div>
     </section>
   </div>
 </section>
@@ -832,8 +991,23 @@ body.reading #pages { height: auto; min-height: 0; overflow: auto; padding: 12px
   const val = (id) => $("#" + id).value.trim();
   const esc = (s) => String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
   const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
-  const DB = store.get("ok:data", { articles: [], notes: [], outline: [] });
-  const saveDB = () => { store.set("ok:data", DB); store.set("ok:changedAt", Date.now()); };
+  /* ---------- Projeler: her projenin kendi başlıkları, kaynakları ve notları ---------- */
+  const PTYPES = { tez: "Tez", makale: "Makale", kitap: "Kitap bölümü", rapor: "Rapor / ödev", diger: "Diğer" };
+  const newProject = (o = {}) => ({ id: uid(), name: o.name || "Projem", type: o.type || "tez", aim: o.aim || "", created: Date.now(), articles: o.articles || [], notes: o.notes || [], outline: o.outline || [], v2: "v2" in o ? !!o.v2 : !(o.notes && o.notes.length), learn: o.learn || [] });
+  const ROOT = (() => {
+    const r = store.get("ok:root", null);
+    if (r && Array.isArray(r.projects) && r.projects.length) return r;
+    const old = store.get("ok:data", null); // eski sürümün verisi ilk projeye taşınır
+    const p = newProject(old ? { ...old, name: "Tezim" } : { name: "Tezim" });
+    return { v: 3, cur: p.id, projects: [p] };
+  })();
+  ROOT.projects.forEach((p) => { p.articles = p.articles || []; p.notes = p.notes || []; p.outline = p.outline || []; p.learn = p.learn || []; });
+  let DB = ROOT.projects.find((p) => p.id === ROOT.cur) || ROOT.projects[0];
+  ROOT.cur = DB.id;
+  if (!store.get("ok:root", null)) store.set("ok:root", ROOT);
+  const saveDB = () => { store.set("ok:root", ROOT); store.set("ok:changedAt", Date.now()); };
+  const allArticles = () => ROOT.projects.flatMap((p) => p.articles);
+  const allNotes = () => ROOT.projects.flatMap((p) => p.notes);
   const S = { hl: [] };
   let A = null; // açık makale
   const art = (id) => DB.articles.find((a) => a.id === id);
@@ -1051,15 +1225,27 @@ body.reading #pages { height: auto; min-height: 0; overflow: auto; padding: 12px
     const counts = {};
     DB.notes.forEach((n) => (counts[n.hid] = (counts[n.hid] || 0) + 1));
     $("#outlineInfo").textContent = DB.outline.length ? `${DB.outline.length} başlık` : "";
-    if (!DB.outline.length) ol.innerHTML = '<li class="hint" style="padding:8px 0">Henüz başlık yok. “Listeyi yapıştır” ile tez planını tek seferde ekleyebilirsin.</li>';
+    if (!DB.outline.length) ol.innerHTML = '<li class="hint" style="padding:8px 0">Henüz başlık yok. “İskeleti yapıştır” ile başlıkları ve altlarında neler olacağını tek seferde ekleyebilirsin.</li>';
     DB.outline.forEach((h, i) => {
       const li = document.createElement("li");
       li.className = "orow l" + h.level;
-      li.innerHTML = `<button class="ib" data-a="out" aria-label="Üst düzeye al">‹</button><button class="ib" data-a="in" aria-label="Alt düzeye al">›</button><input type="text" aria-label="Başlık adı"><span class="cnt"></span><button class="ib" data-a="up" aria-label="Yukarı">↑</button><button class="ib" data-a="down" aria-label="Aşağı">↓</button><button class="ib del" data-a="del" aria-label="Sil">✕</button>`;
+      li.innerHTML = `<div class="orow-top"><button class="ib" data-a="out" aria-label="Üst düzeye al">‹</button><button class="ib" data-a="in" aria-label="Alt düzeye al">›</button><input type="text" aria-label="Başlık adı"><span class="cnt"></span><button class="ib" data-a="up" aria-label="Yukarı">↑</button><button class="ib" data-a="down" aria-label="Aşağı">↓</button><button class="ib del" data-a="del" aria-label="Sil">✕</button></div><textarea class="guide" rows="1" placeholder="Bu başlıkta neler olmalı? (iskelet)" aria-label="Başlığın içerik iskeleti"></textarea><details class="hmap"><summary></summary><div></div></details>`;
       const inp = li.querySelector("input");
       inp.value = h.label;
       inp.addEventListener("input", () => { h.label = inp.value; saveSoon(); });
       inp.addEventListener("change", () => { if (!inp.value.trim()) inp.value = h.label = "(adsız başlık)"; saveDB(); refreshHeadingUI(); });
+      const gd = li.querySelector(".guide");
+      gd.value = h.guide || "";
+      gd.addEventListener("input", () => { h.guide = gd.value; autoGrow(gd); saveSoon(); });
+      gd.addEventListener("change", () => { saveDB(); updateMapCard(); });
+      requestAnimationFrame(() => autoGrow(gd));
+      const hm = li.querySelector(".hmap"), mi = DB.map && DB.map.items && DB.map.items[h.id];
+      if (mi) {
+        const old = DB.map.sig !== outlineSig(DB);
+        hm.classList.toggle("old", old);
+        hm.querySelector("summary").textContent = "Gemini'nin anladığı" + (old ? " (eski; başlıklar değişti)" : "");
+        hm.querySelector("div").innerHTML = mapHTML(mi);
+      } else hm.remove();
       if (counts[h.id]) {
         const c = document.createElement("button");
         c.type = "button"; c.className = "cnt link"; c.textContent = counts[h.id] + " not";
@@ -1094,6 +1280,7 @@ body.reading #pages { height: auto; min-height: 0; overflow: auto; padding: 12px
       });
       ol.append(li);
     });
+    updateMapCard();
   }
   $("#addH").onclick = () => {
     const last = DB.outline[DB.outline.length - 1];
@@ -1107,21 +1294,31 @@ body.reading #pages { height: auto; min-height: 0; overflow: auto; padding: 12px
   };
   $("#bulkOpen").onclick = () => { $("#bulkBox").hidden = false; $("#bulkText").focus(); };
   $("#bulkCancel").onclick = () => { $("#bulkBox").hidden = true; };
+  let BK = null;
   $("#bulkAdd").onclick = () => {
-    const items = parseLines($("#bulkText").value);
+    const { items, pre } = BK.items();
     if (!items.length) return;
-    for (const it of items) if (!DB.outline.some((h) => h.label === it.label)) DB.outline.push({ id: uid(), label: it.label, level: it.level });
+    let added = 0, filled = 0;
+    for (const it of items) {
+      const ex = DB.outline.find((h) => h.label.trim() === it.label.trim());
+      if (ex) { if (it.guide && !(ex.guide || "").trim()) { ex.guide = it.guide; filled++; } continue; }
+      const h = addHeading(it.label, it.level);
+      h.guide = it.guide;
+      added++;
+    }
+    if (pre && !DB.aim) DB.aim = pre;
     saveDB();
     $("#bulkText").value = "";
+    BK.reset();
     $("#bulkBox").hidden = true;
     refreshHeadingUI();
     renderOutline();
-    toast(`${items.length} başlık eklendi`);
+    toast(`${added} başlık eklendi` + (filled ? `, ${filled} başlığa iskelet yazıldı` : ""));
   };
 
   /* ---------- Görünümler ---------- */
   let view = "welcome";
-  const VIEWS = { welcome: "vWelcome", form: "vForm", article: "vArticle", outline: "vOutline", notes: "vNotes", backup: "vBackup", settings: "vSettings", stats: "vStats" };
+  const VIEWS = { welcome: "vWelcome", form: "vForm", article: "vArticle", outline: "vOutline", notes: "vNotes", backup: "vBackup", settings: "vSettings", stats: "vStats", project: "vProject", ai: "vAI" };
   function show(v, pane) {
     view = v;
     for (const [k, id] of Object.entries(VIEWS)) $("#" + id).hidden = k !== v;
@@ -1134,6 +1331,7 @@ body.reading #pages { height: auto; min-height: 0; overflow: auto; padding: 12px
     if (v === "backup") updateBackupInfo();
     if (v === "settings") { loadKeyForm(); syncThemeUI(); }
     if (v === "stats") renderStats();
+    if (v === "ai") renderAIView();
     renderLib();
     updateBackupInfo();
     $(".main").scrollTop = 0;
@@ -1143,10 +1341,15 @@ body.reading #pages { height: auto; min-height: 0; overflow: auto; padding: 12px
   $("#paneToggle").onclick = () => { document.body.dataset.pane = document.body.dataset.pane === "list" ? "main" : "list"; renderLib(); };
   function renderWelcome() {
     const box = $("#welcomeBox");
-    if (!DB.outline.length) box.innerHTML = '<strong>Hoş geldin</strong><p>İstersen önce tezinin başlıklarını gir; not alırken bunlardan seçersin. Sonra makalelerini ekle.</p><div class="btns"><button class="btn primary" type="button" data-go="outline">Başlıkları gir</button><button class="btn" type="button" data-go="new">Makale ekle</button></div>';
-    else if (!DB.articles.length) box.innerHTML = '<strong>Makale ekle</strong><p>DOI ile ya da elle ilk makaleni ekle.</p><div class="btns"><button class="btn primary" type="button" data-go="new">Makale ekle</button></div>';
-    else box.innerHTML = '<strong>Bir kaynak seç</strong><p>Ortadaki listeden okumak ya da not almak istediğin kaynağı seç.</p>';
-    box.querySelectorAll("[data-go]").forEach((b) => (b.onclick = () => (b.dataset.go === "new" ? openForm(null) : show("outline"))));
+    if (!DB.outline.length) box.innerHTML = `<strong>${esc(DB.name || "Projem")}</strong><p>Önce projenin başlıklarını ve her başlığın altında neler olması gerektiğini yapıştır. Gemini kaynaklarını bu iskelete göre okuyup hangi paragrafın nereye gireceğini önerir.</p><div class="btns"><button class="btn primary" type="button" data-go="skel">İskeleti yapıştır</button><button class="btn" type="button" data-go="new">Kaynak ekle</button><button class="btn" type="button" data-go="proj">Yeni proje</button></div>`;
+    else if (!DB.articles.length) box.innerHTML = '<strong>Kaynak ekle</strong><p>DOI, web bağlantısı ya da PDF ile ilk kaynağını ekle. Gemini onu okuyup başlıklarına göre öneri hazırlar.</p><div class="btns"><button class="btn primary" type="button" data-go="new">Kaynak ekle</button></div>';
+    else box.innerHTML = '<strong>Bir kaynak seç</strong><p>Ortadaki listeden okumak, not almak ya da Gemini önerilerini incelemek istediğin kaynağı seç.</p>';
+    box.querySelectorAll("[data-go]").forEach((b) => (b.onclick = () => {
+      const g = b.dataset.go;
+      if (g === "new") openForm(null);
+      else if (g === "proj") openProjectForm(null);
+      else { show("outline"); if (g === "skel") { $("#bulkBox").hidden = false; $("#bulkText").focus(); } }
+    }));
   }
 
   /* ---------- Makale listesi ---------- */
@@ -1166,7 +1369,7 @@ body.reading #pages { height: auto; min-height: 0; overflow: auto; padding: 12px
     const card = (a, hit) => {
       const n = cnt(a), total = DB.notes.filter((x) => x.articleId === a.id).length;
       const li = document.createElement("li");
-      li.className = "src" + (hit && tab !== "all" ? " hit" : "") + (A && A.id === a.id && view === "article" ? " cur" : "");
+      li.className = "src" + (hit && tab !== "all" ? " hit" : "") + (A && A.id === a.id && (view === "article" || view === "ai") ? " cur" : "");
       const b = document.createElement("button");
       b.type = "button"; b.className = "acard";
       b.innerHTML = '<strong></strong><div class="sub"></div>';
@@ -1175,7 +1378,7 @@ body.reading #pages { height: auto; min-height: 0; overflow: auto; padding: 12px
       b.onclick = () => openArticle(a.id);
       const row = document.createElement("div");
       row.className = "srow";
-      const info = [tab === "all" ? (total ? total + " not" : "henüz not yok") : (n ? n + " not bu başlıkta" : total ? total + " not" : "henüz not yok"), a.meta.type === "web" ? "Web" : a.pdfName ? "PDF" : ""].filter(Boolean).join(" · ");
+      const info = [tab === "all" ? (total ? total + " not" : "henüz not yok") : (n ? n + " not bu başlıkta" : total ? total + " not" : "henüz not yok"), a.meta.type === "web" ? "Web" : a.pdfName ? "PDF" : "", a.ai && a.ai.pending ? a.ai.pending + " öneri bekliyor" : ""].filter(Boolean).join(" · ");
       row.innerHTML = "<span></span>";
       row.firstChild.textContent = info;
       if (a.pdfName || (a.meta.type === "web" && a.meta.url)) {
@@ -1319,6 +1522,7 @@ body.reading #pages { height: auto; min-height: 0; overflow: auto; padding: 12px
     saveDB();
     store.del("ok:hl:" + a.id);
     try { await IDB.del(a.id); await IDB.del(a.id, "ink"); await IDB.del("web:" + a.id); } catch (e) {}
+    try { await IDB.del("ai:" + a.id); await IDB.del("tr:" + a.id); } catch (e) {}
     formFor = null;
     if (A === a) A = null;
     toast("Kaynak silindi");
@@ -1393,6 +1597,7 @@ body.reading #pages { height: auto; min-height: 0; overflow: auto; padding: 12px
     else if (store.get("ok:panel", true)) document.body.classList.add("notes-open");
     $("#dock").hidden = false;
     renderArticleNotes();
+    syncPanel();
     try {
       const rec = await getWebText(force);
       $("#webText").innerHTML = `<h1>${esc(A.meta.title)}</h1>` + mdToHtml(rec.md);
@@ -1422,14 +1627,14 @@ body.reading #pages { height: auto; min-height: 0; overflow: auto; padding: 12px
 
   /* ---------- Gemini ile paragraf paragraf çeviri ---------- */
   const G = () => store.get("ok:gemini", { key: "", model: "gemini-2.5-flash-lite", fallback: "gemini-2.5-flash" });
-  function loadKeyForm() { const g = G(); $("#gKey").value = g.key || ""; $("#gModel").value = g.model || ""; $("#gFallback").value = g.fallback || ""; $("#gMsg").textContent = ""; }
+  function loadKeyForm() { const g = G(); $("#gKey").value = g.key || ""; $("#gModel").value = g.model || ""; $("#gFallback").value = g.fallback || ""; $("#gAModel").value = g.aModel || "gemini-2.5-flash"; $("#gMsg").textContent = ""; }
   function updateKeyState() { $("#keyState").textContent = G().key ? "çeviri açık" : ""; }
-  $("#gSave").onclick = () => { store.set("ok:gemini", { key: val("gKey"), model: val("gModel") || "gemini-2.5-flash-lite", fallback: val("gFallback") }); $("#gMsg").textContent = "Kaydedildi."; updateKeyState(); };
+  $("#gSave").onclick = () => { store.set("ok:gemini", { key: val("gKey"), model: val("gModel") || "gemini-2.5-flash-lite", fallback: val("gFallback"), aModel: val("gAModel") || "gemini-2.5-flash" }); $("#gMsg").textContent = "Kaydedildi."; updateKeyState(); };
   $("#gDel").onclick = () => { if (!confirm("Gemini anahtarı bu cihazdan silinsin mi?")) return; store.set("ok:gemini", { ...G(), key: "" }); loadKeyForm(); updateKeyState(); };
   $("#gTest").onclick = async () => {
     $("#gSave").click();
     $("#gMsg").textContent = "Deneniyor…";
-    try { const r = await geminiTranslate(["Hello world."], G().model, () => {}); $("#gMsg").textContent = "Anahtar çalışıyor. Deneme çevirisi: " + r[0]; }
+    try { const r = await geminiTranslate(["Hello world."], G().model, () => {}, { stop: false }); $("#gMsg").textContent = "Anahtar çalışıyor. Deneme çevirisi: " + r[0]; }
     catch (e) { $("#gMsg").textContent = e.message; }
   };
 
@@ -1438,43 +1643,38 @@ body.reading #pages { height: auto; min-height: 0; overflow: auto; padding: 12px
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   class QuotaErr extends Error { constructor(m, daily) { super(m); this.daily = daily; } }
   class KeyErr extends Error {}
-  async function waitTurn(info) {
+  const RATE = { last: 0 };
+  class SchemaErr extends Error {}
+  async function waitTurn(info, ctl) {
     for (;;) {
-      if (TR.stop) throw new Error("durduruldu");
-      const left = TR.lastCall + GAP_MS - Date.now();
+      if (ctl && ctl.stop) throw new Error("durduruldu");
+      const left = RATE.last + GAP_MS - Date.now();
       if (left <= 0) break;
       if (info) info(`Bekleniyor (${Math.ceil(left / 1000)} sn)`);
       await sleep(Math.min(left, 500));
     }
-    TR.lastCall = Date.now();
+    RATE.last = Date.now();
   }
-  async function geminiTranslate(texts, model, info) {
+  // Gemini'ye tek istek: kota, ağ ve sunucu hatalarında bekleyip yeniden dener
+  async function geminiCall(model, body, info, ctl, busy) {
     const key = G().key;
     if (!key) throw new KeyErr("Gemini API anahtarı girilmemiş.");
-    const body = {
-      systemInstruction: { parts: [{ text: "You translate web articles into Turkish. Translate every string in the JSON array the user sends into fluent, natural Turkish. Reply with ONLY a JSON array of strings with exactly the same number of items in the same order; never merge, split or drop items. Keep names of people and organisations, numbers, dates, citations, URLs and abbreviations as they are (you may add the Turkish expansion of an abbreviation in parentheses the first time). Do not add notes or explanations." }] },
-      contents: [{ role: "user", parts: [{ text: JSON.stringify(texts) }] }],
-      generationConfig: { temperature: 0.2, responseMimeType: "application/json", responseSchema: { type: "ARRAY", items: { type: "STRING" } } },
-    };
-    if (/2\.5-flash(?!-lite)/.test(model)) body.generationConfig.thinkingConfig = { thinkingBudget: 0 };
-    let attempt = 0;
+    let attempt = 0, net = 0;
     for (;;) {
-      await waitTurn(info);
+      await waitTurn(info, ctl);
+      if (busy && info) info(busy);
       let res;
       try {
         res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, { method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": key }, body: JSON.stringify(body) });
       } catch (e) {
-        if (++attempt > 3) throw new Error("Gemini'ye bağlanılamadı. İnternet bağlantını kontrol et.");
+        if (++net > 3) throw new Error("Gemini'ye bağlanılamadı. İnternet bağlantını kontrol et.");
         continue;
       }
       if (res.ok) {
         const data = await res.json();
         const c = data.candidates && data.candidates[0];
-        const txt = c && c.content ? (c.content.parts || []).map((p) => p.text || "").join("").trim().replace(/^```(?:json)?\s*|\s*```$/g, "") : "";
-        try { const arr = JSON.parse(txt); if (Array.isArray(arr) && arr.length === texts.length) return arr.map((t, i) => (typeof t === "string" && t.trim() ? t : texts[i])); } catch (e) {}
-        if (texts.length === 1) return [null];
-        const h = Math.ceil(texts.length / 2); // yanıt eşleşmediyse grubu ikiye böl
-        return [...(await geminiTranslate(texts.slice(0, h), model, info)), ...(await geminiTranslate(texts.slice(h), model, info))];
+        const txt = c && c.content ? (c.content.parts || []).filter((p) => !p.thought).map((p) => p.text || "").join("").trim().replace(/^```(?:json)?\s*|\s*```$/g, "") : "";
+        return { txt, finish: c ? c.finishReason || "" : (data.promptFeedback && data.promptFeedback.blockReason) || "EMPTY" };
       }
       let err = {};
       try { err = (await res.json()).error || {}; } catch (e) {}
@@ -1483,15 +1683,29 @@ body.reading #pages { height: auto; min-height: 0; overflow: auto; padding: 12px
         if (/PerDay|per day|daily/i.test(raw)) throw new QuotaErr(`${model} için günlük ücretsiz kota doldu.`, true);
         const ri = (err.details || []).find((d) => String(d["@type"] || "").includes("RetryInfo"));
         const sec = ri && ri.retryDelay ? parseFloat(ri.retryDelay) + 2 : Math.min(70, 15 * 2 ** attempt++);
-        TR.lastCall = Date.now() + Math.max(sec * 1000, GAP_MS) - GAP_MS; // Google'ın istediği kadar, en az normal aralık kadar bekle
+        RATE.last = Date.now() + Math.max(sec * 1000, GAP_MS) - GAP_MS; // Google'ın istediği kadar, en az normal aralık kadar bekle
         continue;
       }
-      if ([500, 502, 503, 504].includes(res.status)) { TR.lastCall = Date.now() + Math.min(60, 8 * 2 ** attempt++) * 1000 - GAP_MS; if (attempt > 5) throw new Error("Gemini şu an yanıt vermiyor; biraz sonra tekrar dene."); continue; }
+      if ([500, 502, 503, 504].includes(res.status)) { RATE.last = Date.now() + Math.min(60, 8 * 2 ** attempt++) * 1000 - GAP_MS; if (attempt > 5) throw new Error("Gemini şu an yanıt vermiyor; biraz sonra tekrar dene."); continue; }
       if (res.status === 400 && /API_KEY_INVALID|API key not valid/i.test(raw)) throw new KeyErr("Gemini API anahtarı geçersiz.");
+      if (res.status === 400 && /schema|constraint|too many states|enum/i.test(raw)) throw new SchemaErr(err.message || "şema");
       if (res.status === 403) throw new KeyErr("Bu anahtarın Gemini'ye erişim izni yok.");
       if (res.status === 404) throw new KeyErr(`“${model}” modeli bulunamadı. Ayarlar'dan model adını kontrol et.`);
       throw new Error(`Gemini hatası ${res.status}: ${err.message || ""}`);
     }
+  }
+  async function geminiTranslate(texts, model, info, ctl = TR) {
+    const body = {
+      systemInstruction: { parts: [{ text: "You translate web articles into Turkish. Translate every string in the JSON array the user sends into fluent, natural Turkish. Reply with ONLY a JSON array of strings with exactly the same number of items in the same order; never merge, split or drop items. Keep names of people and organisations, numbers, dates, citations, URLs and abbreviations as they are (you may add the Turkish expansion of an abbreviation in parentheses the first time). Do not add notes or explanations." }] },
+      contents: [{ role: "user", parts: [{ text: JSON.stringify(texts) }] }],
+      generationConfig: { temperature: 0.2, responseMimeType: "application/json", responseSchema: { type: "ARRAY", items: { type: "STRING" } } },
+    };
+    if (/2\.5-flash(?!-lite)/.test(model)) body.generationConfig.thinkingConfig = { thinkingBudget: 0 };
+    const { txt } = await geminiCall(model, body, info, ctl);
+    try { const arr = JSON.parse(txt); if (Array.isArray(arr) && arr.length === texts.length) return arr.map((t, i) => (typeof t === "string" && t.trim() ? t : texts[i])); } catch (e) {}
+    if (texts.length === 1) return [null];
+    const h = Math.ceil(texts.length / 2); // yanıt eşleşmediyse grubu ikiye böl
+    return [...(await geminiTranslate(texts.slice(0, h), model, info, ctl)), ...(await geminiTranslate(texts.slice(h), model, info, ctl))];
   }
   // Çevrilecek bloklar: başlıklar, paragraflar, liste maddeleri, alıntılar (içlerindeki çeviri kutusu hariç metin)
   const srcText = (el) => [...el.childNodes].filter((n) => !(n.nodeType === 1 && n.classList.contains("tr"))).map((n) => n.textContent).join("").replace(/\s+/g, " ").trim();
@@ -1536,10 +1750,10 @@ body.reading #pages { height: auto; min-height: 0; overflow: auto; padding: 12px
     $("#webText").classList.remove("hide-tr"); store.set("ok:hideTr", false);
     runTranslate();
   };
-  function askKey() {
+  function askKey(then) {
     const back = document.createElement("div");
     back.id = "sheetBack";
-    back.innerHTML = `<div id="sheet" role="dialog" aria-modal="true" aria-labelledby="kTitle"><div class="sh-top keybox"><h3 id="kTitle">Gemini API anahtarı</h3><p class="hint" style="margin-top:0">Çeviri için ücretsiz bir Gemini anahtarı gerekiyor. <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> adresinden “Create API key” ile al, buraya yapıştır. Anahtar yalnızca bu cihazda saklanır.</p><input type="password" placeholder="AIza…" autocomplete="off" spellcheck="false" autocapitalize="off"></div><div class="sh-bot x"><button type="button" class="btn" data-k="no">Vazgeç</button><button type="button" class="btn primary" data-k="ok">Kaydet ve çevir</button></div></div>`;
+    back.innerHTML = `<div id="sheet" role="dialog" aria-modal="true" aria-labelledby="kTitle"><div class="sh-top keybox"><h3 id="kTitle">Gemini API anahtarı</h3><p class="hint" style="margin-top:0">${then ? "Kaynakları okuyup başlıklara dağıtmak" : "Çeviri"} için ücretsiz bir Gemini anahtarı gerekiyor. <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> adresinden “Create API key” ile al, buraya yapıştır. Anahtar yalnızca bu cihazda saklanır.</p><input type="password" placeholder="AIza…" autocomplete="off" spellcheck="false" autocapitalize="off"></div><div class="sh-bot x"><button type="button" class="btn" data-k="no">Vazgeç</button><button type="button" class="btn primary" data-k="ok">${then ? "Kaydet ve devam et" : "Kaydet ve çevir"}</button></div></div>`;
     const inp = back.querySelector("input");
     back.addEventListener("click", (e) => {
       const b = e.target.closest("[data-k]");
@@ -1549,7 +1763,7 @@ body.reading #pages { height: auto; min-height: 0; overflow: auto; padding: 12px
         store.set("ok:gemini", { ...G(), key: inp.value.trim() });
         updateKeyState();
         back.remove();
-        runTranslate();
+        (then || runTranslate)();
       }
     });
     document.body.append(back);
@@ -1636,12 +1850,14 @@ body.reading #pages { height: auto; min-height: 0; overflow: auto; padding: 12px
     showPdfState();
     show("article");
     renderArticleNotes();
+    updateAIBox();
   }
   function showPdfState() {
     const has = !!(A && A.pdfName);
     $("#pdfEmpty").hidden = has;
     $("#pdfLoaded").hidden = !has;
     $("#pdfName").textContent = has ? A.pdfName : "";
+    updateAIBox();
   }
   async function pickPdf(ev) {
     const f = ev.target.files[0];
@@ -1849,7 +2065,7 @@ body.reading #pages { height: auto; min-height: 0; overflow: auto; padding: 12px
     };
     const hd = document.createElement("div");
     hd.className = "colhead";
-    hd.innerHTML = '<span>Tez başlıkları</span><button class="ib" type="button" aria-label="Başlıkları düzenle">+</button>';
+    hd.innerHTML = '<span>Başlıklar</span><button class="ib" type="button" aria-label="Başlıkları düzenle">+</button>';
     hd.querySelector("button").onclick = () => show("outline");
     nav.append(hd);
     tab("all", "Tümü", DB.notes.length, "all");
@@ -1958,6 +2174,7 @@ body.reading #pages { height: auto; min-height: 0; overflow: auto; padding: 12px
     updateUndo();
     document.body.classList.add("reading");
     $("#readerCard").hidden = false;
+    syncPanel();
     $("#dock").hidden = false;
     R.zoom = store.get("ok:zoom", 1);
     layout();
@@ -2445,22 +2662,25 @@ body.reading #pages { height: auto; min-height: 0; overflow: auto; padding: 12px
   async function backup() {
     const msg = $("#backupMsg");
     msg.textContent = "Yedek hazırlanıyor…";
+    const arts = allArticles();
     const hl = {};
-    DB.articles.forEach((a) => { const h = store.get("ok:hl:" + a.id, null); if (h && h.length) hl[a.id] = h; });
-    const out = { app: "okuma", v: 2, created: new Date().toISOString(), data: DB, hl, web: {}, tr: {}, log: store.get("ok:log", {}), goals: store.get("ok:goals", null) };
-    // web sayfalarının alınmış metni ve çeviriler her yedeğe girer (küçük ve yeniden almak kota harcar)
-    for (const a of DB.articles) {
+    arts.forEach((a) => { const h = store.get("ok:hl:" + a.id, null); if (h && h.length) hl[a.id] = h; });
+    const out = { app: "okuma", v: 3, created: new Date().toISOString(), root: ROOT, hl, web: {}, tr: {}, ai: {}, log: store.get("ok:log", {}), goals: store.get("ok:goals", null) };
+    // web metinleri, çeviriler ve Gemini önerileri her yedeğe girer (yeniden almak kota harcar)
+    for (const a of arts) {
       try {
         const w = await IDB.get("web:" + a.id);
         if (w) out.web[a.id] = w;
         const t = await IDB.get("tr:" + a.id);
         if (t && t.items && Object.keys(t.items).length) out.tr[a.id] = t;
+        const g = await IDB.get("ai:" + a.id);
+        if (g) out.ai[a.id] = g;
       } catch (e) {}
     }
     const full = $("#bkPdfs").checked;
     if (full) {
       out.pdfs = {}; out.ink = {};
-      for (const a of DB.articles) {
+      for (const a of arts) {
         try {
           const rec = await IDB.get(a.id);
           if (rec) out.pdfs[a.id] = { name: rec.name, b64: await toB64(rec.data) };
@@ -2485,11 +2705,18 @@ body.reading #pages { height: auto; min-height: 0; overflow: auto; padding: 12px
     const msg = $("#backupMsg");
     try {
       const j = JSON.parse(await f.text());
-      if (j.app !== "okuma" || !j.data) throw new Error("Bu dosya bir Okuma yedeği değil.");
+      if (j.app !== "okuma" || !(j.root || j.data)) throw new Error("Bu dosya bir Okuma yedeği değil.");
+      // eski (tek projeli) yedekler tek bir proje olarak açılır
+      const root = j.root && Array.isArray(j.root.projects) && j.root.projects.length ? j.root : (() => { const p = newProject({ ...j.data, name: "Tezim" }); return { v: 3, cur: p.id, projects: [p] }; })();
+      const sum = (k) => root.projects.reduce((t, p) => t + (p[k] || []).length, 0);
       const np = j.pdfs ? Object.keys(j.pdfs).length : 0;
-      if (!confirm(`Yedekte ${(j.data.outline || []).length} başlık, ${j.data.articles.length} makale, ${j.data.notes.length} not${np ? ` ve ${np} PDF` : ""} var (${(j.created || "").slice(0, 10)}). Bu cihazdakilerin yerine geçsin mi?`)) return;
+      if (!confirm(`Yedekte ${root.projects.length} proje, ${sum("outline")} başlık, ${sum("articles")} kaynak, ${sum("notes")} not${np ? ` ve ${np} PDF` : ""} var (${(j.created || "").slice(0, 10)}). Bu cihazdakilerin yerine geçsin mi?`)) return;
       msg.textContent = "Geri yükleniyor…";
-      DB.articles = j.data.articles; DB.notes = j.data.notes; DB.outline = j.data.outline || []; DB.v2 = !!j.data.v2; migrate();
+      root.projects.forEach((p) => { p.articles = p.articles || []; p.notes = p.notes || []; p.outline = p.outline || []; p.learn = p.learn || []; });
+      ROOT.projects = root.projects;
+      ROOT.cur = root.projects.some((p) => p.id === root.cur) ? root.cur : root.projects[0].id;
+      DB = ROOT.projects.find((p) => p.id === ROOT.cur);
+      migrate();
       saveDB();
       for (const [k, v] of Object.entries(j.hl || {})) store.set("ok:hl:" + k, v);
       for (const [k, v] of Object.entries(j.pdfs || {})) { try { await IDB.put(k, { name: v.name, data: (await fromB64(v.b64)).buffer }); } catch (er) {} }
@@ -2498,9 +2725,12 @@ body.reading #pages { height: auto; min-height: 0; overflow: auto; padding: 12px
       if (j.goals) store.set("ok:goals", j.goals);
       for (const [k, v] of Object.entries(j.web || {})) { try { await IDB.put("web:" + k, v); } catch (er) {} }
       for (const [k, v] of Object.entries(j.tr || {})) { try { await IDB.put("tr:" + k, v); } catch (er) {} }
-      msg.textContent = "Yedek yüklendi." + (np ? "" : " Bu yedekte PDF yok; gerekirse PDF'leri makalelere yeniden ekle.");
+      for (const [k, v] of Object.entries(j.ai || {})) { try { await IDB.put("ai:" + k, v); } catch (er) {} }
+      msg.textContent = "Yedek yüklendi." + (np ? "" : " Bu yedekte PDF yok; gerekirse PDF'leri kaynaklara yeniden ekle.");
       store.set("ok:lastBackup", Date.now());
+      A = null; noteTab = "all";
       refreshHeadingUI();
+      updateProjUI();
       show("welcome");
     } catch (er) { msg.textContent = "Yedek okunamadı: " + er.message; }
   };
@@ -2508,10 +2738,10 @@ body.reading #pages { height: auto; min-height: 0; overflow: auto; padding: 12px
     const last = store.get("ok:lastBackup", 0), changed = store.get("ok:changedAt", 0);
     const days = last ? Math.floor((Date.now() - last) / 864e5) : null;
     $("#lastBackup").textContent = last ? `Son yedek: ${new Date(last).toLocaleDateString("tr-TR", { day: "numeric", month: "long", year: "numeric" })}${days ? ` (${days} gün önce)` : " (bugün)"}` : "Henüz yedek almadın.";
-    const need = DB.notes.length && changed > last && (!last || Date.now() - last > 3 * 864e5);
+    const need = allNotes().length && changed > last && (!last || Date.now() - last > 3 * 864e5);
     $("#backupNag").hidden = !need;
     $("#bkDot").className = need ? "dot" : "";
-    if (need) $("#nagText").textContent = last ? `Son yedeğin ${days} gün önce. Yeni notların var.` : `${DB.notes.length} notun var ama hiç yedek almadın.`;
+    if (need) $("#nagText").textContent = last ? `Son yedeğin ${days} gün önce. Yeni notların var.` : `${allNotes().length} notun var ama hiç yedek almadın.`;
   }
   // Safari'den verilerin kalıcı tutulmasını iste
   try { if (navigator.storage && navigator.storage.persist) navigator.storage.persisted().then((p) => { if (!p) navigator.storage.persist(); }); } catch (e) {}
@@ -2602,7 +2832,7 @@ body.reading #pages { height: auto; min-height: 0; overflow: auto; padding: 12px
     const loc = locale();
     const showPages = $("#exPages").checked, showComments = $("#exComments").checked, withEmpty = $("#exEmpty").checked;
     const pageWord = loc === "tr-TR" ? "çeviri s." : "translation p.";
-    let body = para(run("Okuma Notları"), "Title") + para(run(new Date().toLocaleDateString("tr-TR", { day: "numeric", month: "long", year: "numeric" }), { color: "666666" }), "Subtitle");
+    let body = para(run(DB.name || "Okuma Notları"), "Title") + para(run(new Date().toLocaleDateString("tr-TR", { day: "numeric", month: "long", year: "numeric" }), { color: "666666" }), "Subtitle");
     const used = new Set();
     let nCount = 0;
     for (const [h, notes] of groups(DB.notes, withEmpty)) {
@@ -2731,7 +2961,7 @@ ${st("Bibliography", "Bibliography", '<w:ind w:left="720" w:hanging="720"/><w:jc
     if (logDay().sec % 60 === 0) refreshStats();
   }, 15000);
   function dayStats(k) {
-    const notes = DB.notes.filter((n) => dayKey(n.created) === k);
+    const notes = allNotes().filter((n) => dayKey(n.created) === k);
     const d = LOG[k] || { read: [], sec: 0 };
     const read = new Set([...(d.read || []), ...notes.map((n) => n.articleId)]);
     return { notes: notes.length, words: notes.reduce((a, n) => a + noteWords(n), 0), read: read.size, sec: d.sec || 0 };
@@ -2808,19 +3038,19 @@ ${st("Bibliography", "Bibliography", '<w:ind w:left="720" w:hanging="720"/><w:jc
     const t = dayStats(today), gs = goalState(t), st = streak();
     $("#stMsg").textContent = message(t, gs, st);
     let best = 0, run = 0;
-    const days = [...new Set([...Object.keys(LOG), ...DB.notes.map((n) => dayKey(n.created))])].sort();
+    const days = [...new Set([...Object.keys(LOG), ...allNotes().map((n) => dayKey(n.created))])].sort();
     if (days.length) { const d = new Date(days[0] + "T12:00:00"); const end = new Date(); end.setHours(23, 59, 59); while (d <= end) { if (active(dayStats(dayKey(d)))) { run++; best = Math.max(best, run); } else run = 0; d.setDate(d.getDate() + 1); } }
     best = Math.max(best, st);
     $("#stStreak").textContent = st ? `🔥 ${st} gündür üst üste çalışıyorsun. En uzun serin: ${best} gün.` : best ? `En uzun serin: ${best} gün. Bugün yeni bir seri başlat.` : "";
     const week = { notes: 0, words: 0, read: new Set(), sec: 0 };
-    for (let i = 0; i < 7; i++) { const d = new Date(); d.setDate(d.getDate() - i); const k = dayKey(d); const s2 = dayStats(k); week.notes += s2.notes; week.words += s2.words; week.sec += s2.sec; ((LOG[k] || {}).read || []).forEach((x) => week.read.add(x)); DB.notes.filter((n) => dayKey(n.created) === k).forEach((n) => week.read.add(n.articleId)); }
-    const totalWords = DB.notes.reduce((a, n) => a + noteWords(n), 0);
+    for (let i = 0; i < 7; i++) { const d = new Date(); d.setDate(d.getDate() - i); const k = dayKey(d); const s2 = dayStats(k); week.notes += s2.notes; week.words += s2.words; week.sec += s2.sec; ((LOG[k] || {}).read || []).forEach((x) => week.read.add(x)); allNotes().filter((n) => dayKey(n.created) === k).forEach((n) => week.read.add(n.articleId)); }
+    const totalWords = allNotes().reduce((a, n) => a + noteWords(n), 0);
     const totalSec = Object.values(LOG).reduce((a, d) => a + (d.sec || 0), 0);
     const tile = (n, l, s2) => `<div class="tile"><div class="n">${n}</div><div class="l">${l}</div>${s2 ? `<div class="s">${s2}</div>` : ""}</div>`;
     $("#stTiles").innerHTML =
       tile(t.notes, "not bugün", `${t.words} kelime`) + tile(t.read, "makale bugün", t.sec >= 60 ? fmtMin(t.sec) + " okuma" : "") +
       tile(week.notes, "not bu hafta", `${week.words} kelime · ${week.read.size} makale`) + tile(fmtMin(week.sec), "okuma bu hafta", "") +
-      tile(DB.notes.length, "toplam not", `${totalWords} kelime`) + tile(DB.articles.length, "toplam kaynak", totalSec >= 60 ? fmtMin(totalSec) + " toplam okuma" : "");
+      tile(allNotes().length, "toplam not", `${totalWords} kelime`) + tile(allArticles().length, "toplam kaynak", totalSec >= 60 ? fmtMin(totalSec) + " toplam okuma" : "");
     const cols = [];
     let max = 1;
     for (let i = 13; i >= 0; i--) { const d = new Date(); d.setDate(d.getDate() - i); const k = dayKey(d); const n = dayStats(k).notes; max = Math.max(max, n); cols.push([d, k, n]); }
@@ -2834,8 +3064,1035 @@ ${st("Bibliography", "Bibliography", '<w:ind w:left="720" w:hanging="720"/><w:jc
     wasDone = null; refreshStats();
   }));
 
+  /* ================= Projeler ================= */
+  function updateProjUI() {
+    $("#projName").textContent = DB.name || "Projem";
+    document.title = (DB.name ? DB.name + " · " : "") + "Okuma";
+  }
+  function switchProject(id) {
+    const p = ROOT.projects.find((x) => x.id === id);
+    if (!p) return;
+    if (!$("#readerCard").hidden) closeReader();
+    if (!$("#webCard").hidden) closeWebReader();
+    DB = p;
+    ROOT.cur = p.id;
+    DB.outline = DB.outline || []; DB.notes = DB.notes || []; DB.articles = DB.articles || []; DB.learn = DB.learn || [];
+    migrate();
+    saveDB();
+    A = null;
+    noteTab = "all"; store.set("ok:noteTab", "all");
+    refreshHeadingUI();
+    updateProjUI();
+    show(DB.articles.length || DB.outline.length ? "notes" : "welcome");
+  }
+  $("#projBtn").onclick = () => openProjects();
+  function openProjects() {
+    const back = document.createElement("div");
+    back.id = "sheetBack";
+    back.innerHTML = `<div id="sheet" role="dialog" aria-modal="true" aria-labelledby="pTitle"><div class="sh-top"><h3 id="pTitle">Projelerin</h3><p class="hint" style="margin:0">Her projenin kendi başlıkları, iskeleti, kaynakları ve notları var.</p></div><div class="sh-list"></div><div class="sh-bot x"><button type="button" class="btn" data-p="edit">Bu projenin bilgileri</button><button type="button" class="btn primary" data-p="new">+ Yeni proje</button></div></div>`;
+    const list = back.querySelector(".sh-list");
+    const onKey = (e) => { if (e.key === "Escape") done(); };
+    const done = () => { back.remove(); document.removeEventListener("keydown", onKey); };
+    for (const p of ROOT.projects) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "sh-item pitem" + (p.id === DB.id ? " last" : "");
+      b.innerHTML = "<span><b></b><em></em></span><small></small>";
+      b.querySelector("b").textContent = p.name || "Projem";
+      b.querySelector("em").textContent = `${PTYPES[p.type] || "Proje"} · ${p.outline.length} başlık · ${p.articles.length} kaynak · ${p.notes.length} not`;
+      b.querySelector("small").textContent = p.id === DB.id ? "açık" : "";
+      b.onclick = () => { done(); if (p.id !== DB.id) switchProject(p.id); };
+      list.append(b);
+    }
+    back.addEventListener("click", (e) => {
+      if (e.target === back) return done();
+      const b = e.target.closest("[data-p]");
+      if (!b) return;
+      done();
+      openProjectForm(b.dataset.p === "new" ? null : DB.id);
+    });
+    document.addEventListener("keydown", onKey);
+    document.body.append(back);
+  }
+
+  /* ---------- İskelet ayrıştırıcı: başlıklar + her başlığın içerik iskeleti ---------- */
+  const BUL = /^([-–—•*▪◦○·>✓✔→+]|\(?[a-zçğıöşü]\)|\(\d{1,2}\))\s*/;
+  const GUIDE_PFX = /^([iİI]çerik|not|notlar|açıklama|ne yazılacak|neler olacak|neler yazılacak|kapsam|kapsamı|bu başlıkta|bu bölümde)\s*[:：–-]\s*/i;
+  const headingLike = (s) => s.length <= 140 && s.split(/\s+/).length <= 14 && !/[.;,]$/.test(s.trim());
+  function headRole(t) {
+    let m;
+    if ((m = t.match(/^(#{1,6})\s+\S/))) return { role: "h" + Math.min(4, m[1].length) };
+    if (BUL.test(t) || GUIDE_PFX.test(t)) return {};
+    if ((m = t.match(/^(\d{1,2}(?:\.\d{1,2})*)(?:[.)]\s*|\s+)(\S.*)$/)) && headingLike(m[2])) return { role: "h" + Math.min(4, m[1].split(".").length) };
+    if ((m = t.match(/^([IVXLC]+)[.)]\s+(\S.*)$/)) && headingLike(m[2])) return { role: "h1" };
+    if (/^(bölüm|kısım|chapter|part|ünite)\s+\S+/i.test(t) && t.length < 120) return { role: "h1" };
+    const letters = t.replace(/[^\p{L}]/gu, "");
+    if (letters.length >= 3 && t === t.toLocaleUpperCase("tr") && t !== t.toLocaleLowerCase("tr") && t.split(/\s+/).length <= 12) return { role: "h1" };
+    return {};
+  }
+  function skeletonLines(txt) {
+    const lines = txt.replace(/\r/g, "").split("\n").map((raw, i) => ({ i, raw, t: raw.trim() })).filter((l) => l.t);
+    const strong = lines.filter((l) => headRole(l.t).role).length >= 2; // tek bir BÜYÜK HARFLİ satır yetmez
+    let seenHead = false;
+    for (const l of lines) {
+      const r = headRole(l.t).role;
+      if (r) l.role = r;
+      else if (BUL.test(l.t) || GUIDE_PFX.test(l.t)) l.role = "g";
+      else if (strong) l.role = "g";
+      else {
+        // numarasız, büyük harfsiz liste: kısa satırlar başlık (girinti düzeyi belirler), cümleler içerik
+        const sentence = /[.!?;:]$/.test(l.t) || l.t.split(/\s+/).length > 12;
+        if (sentence) l.role = "g";
+        else { const ind = l.raw.match(/^\s*/)[0].replace(/\t/g, "    ").length; l.role = "h" + Math.min(4, 1 + Math.floor(ind / 2)); }
+      }
+      if (l.role !== "g") seenHead = true;
+    }
+    return lines;
+  }
+  function skeletonItems(lines) {
+    const items = [], pre = [];
+    for (const l of lines) {
+      if (l.role === "g") {
+        const txt = BUL.test(l.t) ? "• " + l.t.replace(BUL, "") : l.t.replace(GUIDE_PFX, "").trim();
+        if (txt) (items.length ? items[items.length - 1].g : pre).push(txt);
+      } else items.push({ label: l.t.replace(/^#{1,6}\s+/, ""), level: +l.role[1], g: [] });
+    }
+    return { items: items.map((it) => ({ label: it.label, level: it.level, guide: it.g.join("\n") })), pre: pre.join("\n") };
+  }
+  const ROLE_LBL = { h1: "Ana başlık", h2: "Alt başlık", h3: "Alt başlık 2", h4: "Alt başlık 3", g: "İçerik" };
+  const ROLE_NEXT = { h1: "h2", h2: "h3", h3: "h4", h4: "g", g: "h1" };
+  function skeletonEditor(ta, box) {
+    let lines = [], over = {};
+    const parse = () => {
+      lines = skeletonLines(ta.value);
+      lines.forEach((l) => { const o = over[l.i]; if (o && o.t === l.t) l.role = o.r; });
+    };
+    const draw = () => {
+      parse();
+      box.innerHTML = "";
+      if (!lines.length) return;
+      const { items } = skeletonItems(lines);
+      const head = document.createElement("div");
+      head.className = "skhead";
+      head.textContent = `${items.length} başlık, ${items.filter((x) => x.guide).length} tanesinin altında içerik iskeleti var. Bir satırın türü yanlışsa soldaki etikete dokun.`;
+      box.append(head);
+      let lv = 1;
+      for (const l of lines) {
+        const isH = l.role !== "g";
+        if (isH) lv = +l.role[1];
+        const row = document.createElement("div");
+        row.className = "skrow " + (isH ? "h" : "g") + " l" + lv;
+        row.innerHTML = "<button type='button'></button><span></span>";
+        row.firstChild.textContent = ROLE_LBL[l.role];
+        row.firstChild.setAttribute("aria-label", `Satır türü: ${ROLE_LBL[l.role]}. Değiştirmek için dokun`);
+        row.lastChild.textContent = l.t;
+        row.firstChild.onclick = () => { over[l.i] = { t: l.t, r: ROLE_NEXT[l.role] }; draw(); };
+        box.append(row);
+      }
+    };
+    ta.addEventListener("input", draw);
+    return { items: () => { parse(); return skeletonItems(lines); }, reset: () => { over = {}; draw(); } };
+  }
+
+  /* ---------- Proje formu ---------- */
+  let pjFor = null, pjType = "tez";
+  const SK = skeletonEditor($("#pjSkel"), $("#pjPreview"));
+  $("#pjType").innerHTML = Object.entries(PTYPES).map(([k, v]) => `<button type="button" data-pt2="${k}" aria-pressed="false">${v}</button>`).join("");
+  const setPjType = (t) => { pjType = t; document.querySelectorAll("[data-pt2]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.pt2 === t))); };
+  document.querySelectorAll("[data-pt2]").forEach((b) => (b.onclick = () => setPjType(b.dataset.pt2)));
+  function openProjectForm(id) {
+    pjFor = id;
+    const p = id ? ROOT.projects.find((x) => x.id === id) : null;
+    $("#pjTitle").textContent = p ? "Proje bilgileri" : "Yeni proje";
+    $("#pjName").value = p ? p.name : "";
+    $("#pjAim").value = p ? p.aim || "" : "";
+    setPjType(p ? p.type || "tez" : "tez");
+    $("#pjSkelBox").hidden = !!p;
+    $("#pjEditHint").hidden = !p;
+    $("#pjDelete").hidden = !p;
+    $("#pjSave").textContent = p ? "Kaydet" : "Projeyi oluştur";
+    $("#pjMsg").textContent = "";
+    if (!p) { $("#pjSkel").value = ""; SK.reset(); }
+    show("project");
+    if (!p) $("#pjName").focus();
+  }
+  const homeView = () => show(DB.articles.length || DB.outline.length ? "notes" : "welcome");
+  $("#pjGoOutline").onclick = () => show("outline");
+  $("#pjCancel").onclick = homeView;
+  $("#pjSave").onclick = () => {
+    const name = val("pjName");
+    if (!name) { $("#pjMsg").textContent = "Projeye bir ad ver."; $("#pjName").focus(); return; }
+    if (pjFor) {
+      const p = ROOT.projects.find((x) => x.id === pjFor);
+      if (p) { p.name = name; p.type = pjType; p.aim = val("pjAim"); saveDB(); updateProjUI(); toast("Proje bilgileri kaydedildi"); homeView(); }
+      return;
+    }
+    const { items, pre } = SK.items();
+    const p = newProject({ name, type: pjType, aim: [val("pjAim"), pre].filter(Boolean).join("\n") });
+    p.outline = items.map((it) => ({ id: uid(), label: it.label, level: it.level, guide: it.guide }));
+    ROOT.projects.push(p);
+    switchProject(p.id);
+    if (p.outline.length) show("outline");
+    toast(p.outline.length ? `Proje oluşturuldu: ${p.outline.length} başlık` : "Proje oluşturuldu");
+  };
+  $("#pjDelete").onclick = async () => {
+    const p = ROOT.projects.find((x) => x.id === pjFor);
+    if (!p) return;
+    if (!confirm(`“${p.name}” projesi silinsin mi?\n\n${p.outline.length} başlık, ${p.articles.length} kaynak ve ${p.notes.length} not; kaynakların PDF'leri, çizimleri ve Gemini önerileri de silinecek. Bu işlem geri alınamaz.`)) return;
+    for (const a of p.articles) {
+      for (const k of [a.id, "web:" + a.id, "tr:" + a.id, "ai:" + a.id]) { try { await IDB.del(k); } catch (e) {} }
+      try { await IDB.del(a.id, "ink"); } catch (e) {}
+      ["ok:hl:", "ok:pos:", "ok:wpos:"].forEach((x) => store.del(x + a.id));
+    }
+    ROOT.projects = ROOT.projects.filter((x) => x !== p);
+    if (!ROOT.projects.length) ROOT.projects.push(newProject({ name: "Projem" }));
+    switchProject(ROOT.projects[0].id);
+    toast("Proje silindi");
+  };
+
+  /* ================= Gemini ile okuma analizi ================= */
+  const AI = { running: null, mapping: false, mapMsg: "", err: {}, lastModel: "", dead: {}, noEnum: false };
+  const AIV = { aid: null, filter: "new", order: "h", focus: "", compact: false };
+  const PAI = { filter: "new", order: "p", focus: "", compact: true };
+  const aiModel = () => G().aModel || "gemini-2.5-flash";
+  const clip = (s, n) => { s = String(s || "").replace(/\s+/g, " ").trim(); return s.length > n ? s.slice(0, n - 1) + "…" : s; };
+  const hashStr = (s) => { let h = 5381; for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0; return (h >>> 0).toString(36); };
+  const outlineSig = (P = DB) => hashStr(JSON.stringify([P.name, P.type, P.aim || "", (P.outline || []).map((h) => [h.id, h.label, h.level, h.guide || ""])]));
+  const aiGet = async (aid) => { try { return (await IDB.get("ai:" + aid)) || null; } catch (e) { return null; } };
+  async function aiPut(a, rec) {
+    try { await IDB.put("ai:" + a.id, rec); } catch (e) {}
+    a.ai = { n: rec.items.length, pending: rec.items.filter((x) => x.st === "new").length, at: rec.at, sig: rec.sig };
+    saveDB();
+  }
+  function learnPush(l) {
+    DB.learn = DB.learn || [];
+    DB.learn.push({ ...l, at: Date.now() });
+    if (DB.learn.length > 60) DB.learn.splice(0, DB.learn.length - 60);
+  }
+
+  /* ---------- Gemini'ye JSON isteği (model yedekleme, şema ve yarım yanıt koruması) ---------- */
+  class BadOut extends Error {}
+  const S_ = { s: { type: "STRING" }, sa: { type: "ARRAY", items: { type: "STRING" } }, en: (v) => ({ type: "STRING", format: "enum", enum: v }) };
+  const stripEnum = (o) => JSON.parse(JSON.stringify(o, (k, v) => (k === "enum" || k === "format" ? undefined : v)));
+  async function geminiJSON(sys, user, schema, opt) {
+    // bugün kotası dolan modeli bir daha deneme; şemayı reddeden hesapta sadeleştirilmiş şema kullan
+    const all = [...new Set([aiModel(), G().fallback, G().model].filter(Boolean))];
+    const alive = all.filter((m) => AI.dead[m] !== dayKey());
+    const models = alive.length ? alive : all;
+    let last = null, sc = AI.noEnum ? stripEnum(schema) : schema;
+    for (let mi = 0; mi < models.length; mi++) {
+      const model = models[mi];
+      const gc = { temperature: 0.2, maxOutputTokens: opt.max || 24000, responseMimeType: "application/json", responseSchema: sc };
+      if (/2\.5-/.test(model)) gc.thinkingConfig = { thinkingBudget: /lite/.test(model) ? 2048 : 4096 };
+      const body = { systemInstruction: { parts: [{ text: sys }] }, contents: [{ role: "user", parts: [{ text: user }] }], generationConfig: gc };
+      let r;
+      try { r = await geminiCall(model, body, opt.info, opt.ctl, opt.busy); }
+      catch (e) {
+        if (e instanceof SchemaErr && sc === schema) { AI.noEnum = true; sc = stripEnum(schema); mi--; continue; }
+        if (e instanceof QuotaErr) AI.dead[model] = dayKey();
+        if (e instanceof QuotaErr && mi < models.length - 1) { last = e; toast(`${model} günlük kotası doldu, ${models[mi + 1]} ile devam ediliyor`); continue; }
+        if (e instanceof KeyErr && /bulunamadı/.test(e.message) && mi < models.length - 1) { last = e; continue; }
+        throw e;
+      }
+      AI.lastModel = model;
+      if (r.finish === "MAX_TOKENS") throw new BadOut("yanıt yarım kaldı");
+      try { const j = JSON.parse(r.txt); if (j && typeof j === "object") return j; } catch (e) {}
+      throw new BadOut(r.finish && r.finish !== "STOP" ? `Gemini yanıtı kesildi (${r.finish})` : "Gemini'nin yanıtı okunamadı");
+    }
+    throw last || new Error("Gemini'ye ulaşılamadı.");
+  }
+
+  /* ---------- Projeyi Gemini'ye anlatan metin ---------- */
+  function outlineBlock(P, opts = {}) {
+    const fresh = P.map && P.map.sig === outlineSig(P) ? P.map : null;
+    const ex = {};
+    if (opts.examples) {
+      let total = 0;
+      for (const n of P.notes.slice().reverse()) {
+        if (!n.hid || total >= 60 || !n.text || n.text.trim().length < 30) continue;
+        const arr = (ex[n.hid] = ex[n.hid] || []);
+        if (arr.length < 2) { arr.push(clip(n.text, 200)); total++; }
+      }
+    }
+    return P.outline.map((h, i) => {
+      const pad = "  ".repeat(h.level - 1), sub = pad + "     ";
+      const out = [`${pad}B${i + 1} | ${h.label || "(adsız başlık)"}`];
+      if (h.guide && h.guide.trim()) out.push(`${sub}İSKELET: ${h.guide.trim().replace(/\s*\n\s*/g, " / ")}`);
+      const m = opts.map && fresh && fresh.items[h.id];
+      if (m) {
+        if (m.rol) out.push(`${sub}ROL: ${m.rol}`);
+        if (m.icerir && m.icerir.length) out.push(`${sub}İÇERİR: ${m.icerir.join("; ")}`);
+        if (m.anahtar && m.anahtar.length) out.push(`${sub}ANAHTAR: ${m.anahtar.join(", ")}`);
+        if (m.icermez && m.icermez.length) out.push(`${sub}İÇERMEZ: ${m.icermez.join("; ")}`);
+      }
+      (ex[h.id] || []).forEach((t) => out.push(`${sub}KULLANICININ BURAYA KOYDUĞU NOT: “${t}”`));
+      return out.join("\n");
+    }).join("\n");
+  }
+  function learnBlock(P) {
+    const code = (hid) => { const i = P.outline.findIndex((h) => h.id === hid); return i < 0 ? null : `B${i + 1} (${P.outline[i].label})`; };
+    const out = [];
+    for (const l of (P.learn || []).slice(-30)) {
+      const from = code(l.from);
+      if (l.skip) { out.push(`- “${l.t}” → kullanıcı işine yaramadığı için atladı${from ? ` (önerilen: ${from})` : ""}`); continue; }
+      const to = code(l.to);
+      if (to) out.push(`- “${l.t}” → ${from ? `Gemini ${from} dedi, ` : ""}kullanıcı ${to} başlığına koydu`);
+    }
+    return out.join("\n");
+  }
+  const projHead = (P) => [`Adı: ${P.name}`, `Türü: ${PTYPES[P.type] || "Akademik çalışma"}`, `Konu ve amaç: ${P.aim || "(yazılmamış; başlıklardan ve iskeletten çıkar)"}`].join("\n");
+
+  /* ---------- 1. adım: başlık haritası (Gemini projenin iskeletini öğrenir) ---------- */
+  const SYS_MAP = `You are a senior academic writing advisor. A Turkish researcher is writing the work described below and has written its outline. Under some headings they also wrote a skeleton (İSKELET): what must go under that heading, in their own words. Under some headings you may also see notes the researcher has already placed there; treat them as examples of what belongs.
+
+Study the whole outline as one argument — the hierarchy, every title, every skeleton note, every example — and produce a precise routing map. Another assistant will use your map to decide, paragraph by paragraph, under which heading each paragraph of a source should go. The map must therefore draw sharp boundaries, especially between headings that look alike (definition vs. symptoms, theory vs. findings, earlier research vs. discussion, general vs. Turkey-specific data, etc.).
+
+For EVERY heading code return:
+- rol: one sentence: the job this section does in the work and how it differs from its parent and siblings.
+- icerir: 4–10 concrete kinds of content that belong here. Expand the skeleton items into specific, recognisable content types (e.g. "DSM-5 tanı ölçütleri", "yaygınlık ve insidans oranları", "risk etkenleri"). Keep every skeleton item; never contradict the researcher.
+- anahtar: 8–20 words or phrases a source paragraph for this heading would likely contain, in BOTH Turkish and English (technical terms, synonyms, abbreviations, scale and model names).
+- icermez: 2–6 boundary rules written as "… buraya değil, Bn başlığına" that separate this heading from the headings it is most easily confused with. Always point to the correct heading code.
+
+A parent heading that has sub-headings should receive only content that introduces the chapter or spans several of its children; state this in its rol.
+Also return ozet: 2–4 sentences on the overall logic of the work: what each main section is for and how they connect.
+Write everything in Turkish (English allowed in anahtar). Use only the heading codes given.`;
+  async function buildMap(P, info, ctl) {
+    if (!P.outline.length) return null;
+    const codes = P.outline.map((_, i) => "B" + (i + 1));
+    const sig = outlineSig(P);
+    const user = `PROJE\n${projHead(P)}\n\nBAŞLIKLAR (kod | başlık — girinti alt başlığı gösterir)\n${outlineBlock(P, { examples: true })}`;
+    const schema = {
+      type: "OBJECT",
+      properties: {
+        ozet: S_.s,
+        basliklar: { type: "ARRAY", items: { type: "OBJECT", properties: { kod: S_.en(codes), rol: S_.s, icerir: S_.sa, anahtar: S_.sa, icermez: S_.sa }, required: ["kod", "rol", "icerir", "anahtar", "icermez"], propertyOrdering: ["kod", "rol", "icerir", "anahtar", "icermez"] } },
+      },
+      required: ["ozet", "basliklar"], propertyOrdering: ["ozet", "basliklar"],
+    };
+    const out = await geminiJSON(SYS_MAP, user, schema, { info, ctl, busy: "Gemini başlıkları inceliyor", max: 30000 });
+    const items = {};
+    for (const b of out.basliklar || []) {
+      const m = String(b.kod || "").trim().toUpperCase().match(/^B(\d+)$/);
+      const h = m && P.outline[+m[1] - 1];
+      if (h) items[h.id] = { rol: String(b.rol || ""), icerir: (b.icerir || []).map(String), anahtar: (b.anahtar || []).map(String), icermez: (b.icermez || []).map(String) };
+    }
+    if (!Object.keys(items).length) throw new BadOut("Gemini başlık haritası çıkaramadı");
+    if (outlineSig(P) !== sig) return null; // bu sırada başlıklar değiştiyse eski haritayı kaydetme
+    P.map = { sig, at: Date.now(), ozet: String(out.ozet || ""), items };
+    saveDB();
+    return P.map;
+  }
+
+  /* ---------- Kaynağın metni: paragraflar ---------- */
+  function finishParas(list) {
+    const out = [];
+    for (const p of list) {
+      if (!p.text || !/\p{L}{2}/u.test(p.text)) continue;
+      if (p.text.length <= 1800) { out.push(p); continue; }
+      const sents = p.text.match(/[^.!?…]+[.!?…]+["'”’»)\]]*\s*|[^.!?…]+$/g) || [p.text];
+      let cur = "";
+      for (const s of sents) { if (cur && cur.length + s.length > 1200) { out.push({ ...p, text: cur.trim() }); cur = ""; } cur += s; }
+      if (cur.trim()) out.push({ ...p, text: cur.trim() });
+    }
+    out.forEach((p, i) => (p.n = i + 1));
+    return out;
+  }
+  function webParagraphs(md) {
+    const d = document.createElement("div");
+    d.innerHTML = mdToHtml(md);
+    const out = [];
+    for (const el of d.querySelectorAll("h1, h2, h3, h4, p, li, blockquote > p")) {
+      if (el.tagName === "P" && el.closest("li")) continue;
+      const text = el.textContent.replace(/\s+/g, " ").trim();
+      if (text.length < 2 || !/\p{L}/u.test(text)) continue;
+      out.push({ text, page: "", head: /^H\d$/.test(el.tagName) });
+    }
+    return finishParas(out);
+  }
+  // PDF'in metin katmanından satırları, sonra paragrafları kur (üst/alt bilgi ve sayfa numaraları atılır)
+  async function pdfParagraphs(bytes) {
+    await workerReady;
+    const pdf = await pdfjsLib.getDocument({ data: bytes.slice() }).promise;
+    const pages = [];
+    try {
+      for (let i = 1; i <= pdf.numPages; i++) {
+        const pg = await pdf.getPage(i);
+        const tc = await pg.getTextContent();
+        const lines = [];
+        let cur = null;
+        for (const it of tc.items) {
+          if (typeof it.str !== "string") continue;
+          const tr = it.transform || [1, 0, 0, 1, 0, 0];
+          const x = tr[4], y = tr[5], h = Math.hypot(tr[2], tr[3]) || it.height || 10;
+          if (!it.str.trim()) {
+            if (cur && it.hasEOL) { lines.push(cur); cur = null; }
+            else if (cur && it.str && !/\s$/.test(cur.text)) cur.text += " ";
+            continue;
+          }
+          if (cur && Math.abs(y - cur.y) > Math.min(h, cur.h) * 0.6) { lines.push(cur); cur = null; }
+          if (!cur) cur = { y, x, x1: x, h, text: "" };
+          else if (x - cur.x1 > h * 0.18 && !/\s$/.test(cur.text)) cur.text += " ";
+          cur.text += it.str;
+          cur.x1 = Math.max(cur.x1, x + (it.width || 0));
+          cur.h = Math.max(cur.h, h);
+          if (it.hasEOL) { lines.push(cur); cur = null; }
+        }
+        if (cur) lines.push(cur);
+        pages.push(lines.map((l) => ({ ...l, text: l.text.replace(/\s+/g, " ").trim() })).filter((l) => l.text));
+        try { pg.cleanup(); } catch (e) {}
+      }
+    } finally { try { pdf.destroy(); } catch (e) {} }
+    // her sayfada tekrar eden üst/alt bilgileri bul
+    const norm = (t) => t.toLocaleLowerCase("tr").replace(/\d+/g, "#").replace(/\s+/g, " ").trim();
+    const freq = new Map();
+    pages.forEach((ls) => {
+      const seen = new Set();
+      [...ls.slice(0, 3), ...ls.slice(-3)].forEach((l) => { const k = norm(l.text); if (k.length < 140 && !seen.has(k)) { seen.add(k); freq.set(k, (freq.get(k) || 0) + 1); } });
+    });
+    const minRep = pages.length < 2 ? Infinity : pages.length <= 4 ? 2 : Math.max(3, Math.ceil(pages.length * 0.3));
+    for (let pi = 0; pi < pages.length; pi++) {
+      const ls = pages[pi];
+      pages[pi] = ls.filter((l, li) => {
+        if (/^[\s\d\-–—|./]+$/.test(l.text) && l.text.length < 12) return false;
+        const edge = li < 3 || li >= ls.length - 3;
+        return !(edge && (freq.get(norm(l.text)) || 0) >= minRep);
+      });
+    }
+    const endsSent = (t) => /[.!?…:;]["'”’»)\]]*$/.test(t);
+    const join = (a, b) => (/\p{Ll}[-‐]$/u.test(a) && /^\p{Ll}/u.test(b) ? a.slice(0, -1) + b : a + " " + b);
+    const med = (arr, q = 0.5) => { const s = arr.slice().sort((x, y) => x - y); return s.length ? s[Math.min(s.length - 1, Math.floor(s.length * q))] : 0; };
+    const paras = [];
+    let buf = null;
+    const flush = () => {
+      if (buf && buf.text.trim()) {
+        // tek satırlık, noktasız, kısa ve büyük harfle başlayan satır: kaynağın kendi ara başlığı
+        if (!buf.head && buf.n === 1 && buf.text.length < 70 && !endsSent(buf.text) && /^[\p{Lu}\d]/u.test(buf.text)) buf.head = true;
+        paras.push(buf);
+      }
+      buf = null;
+    };
+    pages.forEach((ls, pi) => {
+      const gaps = [];
+      for (let i = 1; i < ls.length; i++) { const g = ls[i - 1].y - ls[i].y; if (g > 0 && g < ls[i].h * 4) gaps.push(g); }
+      const gap0 = med(gaps, 0.4) || 14;
+      const wFull = med(ls.map((l) => l.x1 - l.x), 0.8) || 400;
+      const hMed = med(ls.map((l) => l.h)) || 10;
+      ls.forEach((l, i) => {
+        const prev = i ? ls[i - 1] : null;
+        const t = l.text;
+        const isHead = t.length < 90 && !endsSent(t) && /\p{L}{2}/u.test(t) && (l.h > hMed * 1.12 || (t === t.toLocaleUpperCase("tr") && t !== t.toLocaleLowerCase("tr")) || /^\d{1,2}(\.\d{1,2})*\.?\s+\S/.test(t));
+        let brk = !buf;
+        if (!brk && prev) {
+          const g = prev.y - l.y;
+          if (g < 0) brk = endsSent(prev.text) && prev.x1 - prev.x < wFull * 0.8; // sütun geçişi
+          else if (g > gap0 * 1.45) brk = true;
+          else if (prev.x1 - prev.x < wFull * 0.75 && endsSent(prev.text)) brk = true;
+          else if (l.x - prev.x > l.h * 0.8 && endsSent(prev.text)) brk = true; // girintili ilk satır
+          else if (prev.x1 - prev.x < wFull * 0.6 && !endsSent(prev.text) && !/[-‐,]$/.test(prev.text)) brk = true; // kısa, bitmemiş satır: ara başlık
+        } else if (!brk && !prev) brk = endsSent(buf.text) || buf.head; // yeni sayfa: cümle yarımsa devam et
+        if (isHead || (buf && buf.head)) brk = true;
+        if (brk) { flush(); buf = { text: t, page: pi + 1, head: isHead, n: 1 }; }
+        else { buf.text = join(buf.text, t); buf.pageEnd = pi + 1; buf.n++; }
+      });
+    });
+    flush();
+    return finishParas(paras.map((p) => ({ text: p.text.replace(/\s+/g, " ").trim(), page: p.pageEnd && p.pageEnd !== p.page ? `${p.page}–${p.pageEnd}` : String(p.page), head: !!p.head })));
+  }
+  async function webRecord(a) {
+    let rec = null;
+    try { rec = await IDB.get("web:" + a.id); } catch (e) {}
+    if (!rec) { rec = { ...(await fetchWebText(a.meta.url)), fetched: Date.now() }; try { await IDB.put("web:" + a.id, rec); } catch (e) {} }
+    return rec;
+  }
+  async function sourceParagraphs(a, say) {
+    let rec = null;
+    if (a.pdfName) { try { rec = await IDB.get(a.id); } catch (e) {} }
+    if (rec) {
+      say("PDF'in metni çıkarılıyor…");
+      const paras = await pdfParagraphs(new Uint8Array(rec.data));
+      if (paras.filter((p) => !p.head).length >= 3) return { kind: "pdf", paras };
+    }
+    if (a.meta.type === "web" && a.meta.url) {
+      say("Sayfanın metni alınıyor…");
+      let w;
+      try { w = await webRecord(a); } catch (e) { throw new Error("Sayfanın metni alınamadı. Bazı siteler metinlerini dışarıya vermiyor; sayfayı PDF olarak kaydedip bu kaynağa ekleyebilirsin."); }
+      return { kind: "web", paras: webParagraphs(w.md) };
+    }
+    if (rec) throw new Error("Bu PDF'te seçilebilir metin yok (taranmış olabilir). Gemini yalnızca metni seçilebilen PDF'leri okuyabilir.");
+    throw new Error("Bu kaynağın okunacak metni yok. Önce PDF ekle ya da web bağlantısı gir.");
+  }
+  function chunkParas(paras, max) {
+    const out = [];
+    let cur = [], len = 0;
+    for (const p of paras) {
+      if (cur.length && len + p.text.length > max) { out.push(cur); cur = []; len = 0; }
+      cur.push(p); len += p.text.length + 16;
+    }
+    if (cur.length) out.push(cur);
+    return out;
+  }
+
+  /* ---------- 2. adım: paragrafları başlıklara dağıt ---------- */
+  const SYS_CLASSIFY = `You are the research assistant of a Turkish academic. You read a source (journal article, book chapter, report or web page — possibly the researcher's own Turkish translation, possibly in English) and decide, paragraph by paragraph, under which heading of the researcher's OWN work each useful paragraph belongs. The researcher reads your suggestions and copies the approved paragraphs under those headings, so precision matters more than quantity and every decision must be explainable.
+
+HOW TO DECIDE — follow these steps for every paragraph:
+1. Function. Decide what the paragraph does: definition/concept, history, statistic/prevalence, theory/model, cause/mechanism/risk factor, assessment/diagnosis/scale, method/sample, finding/result, comparison, intervention/treatment, critique/limitation, implication/recommendation, background/context.
+2. Skeleton first. Find the heading whose İSKELET (the researcher's own list of what must go there) explicitly asks for this content. This is the strongest signal. Then use the heading title and the map lines (ROL, İÇERİR, ANAHTAR) and the user's example notes.
+3. Boundaries. Apply the İÇERMEZ rules. Apply ÖĞRENİLENLER (the user's own earlier corrections): if a similar paragraph was moved by the user, follow the user; if the user skipped similar paragraphs, skip them too. User corrections override everything else.
+4. Depth. Choose the most specific (deepest) heading that fits. Use a parent heading only for content that spans several of its children or introduces the chapter.
+5. Topic. Content about a different population, condition or topic than the project fits only if the skeleton allows it (e.g. a comparison section). Otherwise skip it.
+6. Ties. If two headings both fit, choose the one whose skeleton item the paragraph fulfils more directly; list the other(s) in alt, and in fark write the decisive difference in one sentence, naming both headings.
+7. No fit. If the paragraph is clearly valuable for the project but no heading fits, set h to "YENI", propose a heading title in yeni (numbered consistently with the outline, e.g. "2.4. ..."), and give its parent heading code in ust ("" for top level).
+Only when the work type's usual conventions are needed (the skeleton is silent), apply them: in a thesis, definitions and theory go to the conceptual framework; earlier empirical findings go to the literature/related-studies section; the researcher's own method and results are never filled from a source unless the skeleton says so.
+
+SKIP: reference lists, lines that are only citations, author/affiliation/funding/acknowledgement/conflict-of-interest text, figure and table captions without findings, keyword lists, navigation/cookie/subscription text, and paragraphs with nothing the project could use. Lines marked "##" are the source's own section titles: use them as context, never suggest them on their own.
+
+GROUPING: one suggestion = one point. Merge consecutive paragraphs only when they make the same point for the same heading (at most 4). Never merge non-adjacent paragraphs. The same paragraph may appear in at most one suggestion.
+
+guven: "yuksek" = fulfils an İSKELET item or a clear İÇERİR item and no rival heading is plausible; "orta" = fits the heading's scope but no specific item, or a rival heading is plausible; "dusuk" = tangential, useful only as background.
+
+FIELDS (write in Turkish):
+- neden: 1–2 sentences: why this heading; name the skeleton or map item it fills and what the paragraph contributes there.
+- madde: the skeleton item it fills, briefly, as written in İSKELET ("" if none).
+- ozet: a faithful academic Turkish rendering of the paragraph's content in 1–3 sentences (translate if the source is not Turkish). Keep numbers, percentages, sample sizes, scale names and author–year citations exactly. Add nothing that is not in the text.
+- fark: only when alt is not empty.
+Order suggestions by paragraph number and use only paragraph numbers that appear in this part.`;
+  async function classifyChunk(P, a, src, chunk, part, parts, info, ctl) {
+    const codes = P.outline.map((_, i) => "B" + (i + 1));
+    const learned = learnBlock(P);
+    const fresh = P.map && P.map.sig === outlineSig(P) ? P.map : null;
+    const ctxText = part > 0 ? clip(src.paras.filter((p) => !p.head).slice(0, 8).map((p) => p.text).join(" "), 1500) : "";
+    const user = [
+      "PROJE", projHead(P),
+      fresh && fresh.ozet ? `Çalışmanın mantığı: ${fresh.ozet}` : null,
+      "", "BAŞLIKLAR (kod | başlık — girinti alt başlığı gösterir)", outlineBlock(P, { map: true, examples: true }),
+      learned ? "\nÖĞRENİLENLER (kullanıcının önceki kararları; benzer durumlarda bunlara uy)\n" + learned : null,
+      "", "KAYNAK", `Künye: ${plain(apa(a.meta).bib)}`, `Biçim: ${src.kind === "pdf" ? "PDF (s. = PDF sayfası)" : "web sayfası"}`,
+      ctxText ? `Kaynağın başı (yalnızca bağlam için): ${ctxText}` : null,
+      "", `PARAGRAFLAR — bölüm ${part + 1}/${parts} (P${chunk[0].n}–P${chunk[chunk.length - 1].n}; kaynakta toplam ${src.paras.length} paragraf)`,
+      chunk.map((p) => `[P${p.n}]${p.page ? ` (s.${p.page})` : ""} ${p.head ? "## " : ""}${p.text}`).join("\n\n"),
+      "", part === 0 ? "kaynak_ozeti: kaynağın ne anlattığını ve projenin en çok hangi başlıklarına yaradığını 2–3 cümleyle yaz." : "Bu ilk bölüm değil: kaynak_ozeti boş string olsun.",
+    ].filter((x) => x != null).join("\n");
+    const schema = {
+      type: "OBJECT",
+      properties: {
+        kaynak_ozeti: S_.s,
+        oneriler: {
+          type: "ARRAY",
+          items: {
+            type: "OBJECT",
+            properties: { p: { type: "ARRAY", items: { type: "INTEGER" } }, neden: S_.s, madde: S_.s, h: S_.en([...codes, "YENI"]), alt: { type: "ARRAY", items: S_.en(codes) }, fark: S_.s, guven: S_.en(["yuksek", "orta", "dusuk"]), ozet: S_.s, yeni: S_.s, ust: S_.s },
+            required: ["p", "neden", "h", "guven", "ozet"],
+            propertyOrdering: ["p", "neden", "madde", "h", "alt", "fark", "guven", "ozet", "yeni", "ust"],
+          },
+        },
+      },
+      required: ["kaynak_ozeti", "oneriler"], propertyOrdering: ["kaynak_ozeti", "oneriler"],
+    };
+    let out;
+    try { out = await geminiJSON(SYS_CLASSIFY, user, schema, { info, ctl, busy: parts > 1 ? `Gemini okuyor (${part + 1}/${parts})` : "Gemini okuyor", max: 30000 }); }
+    catch (e) {
+      // yanıt yarım kaldıysa ya da okunamadıysa bölümü ikiye bölüp yeniden dene
+      if (e instanceof BadOut && chunk.length >= 6) {
+        const h = Math.ceil(chunk.length / 2);
+        const r1 = await classifyChunk(P, a, src, chunk.slice(0, h), part, parts, info, ctl);
+        const r2 = await classifyChunk(P, a, src, chunk.slice(h), part, parts, info, ctl);
+        return { ozet: r1.ozet || r2.ozet, items: [...r1.items, ...r2.items] };
+      }
+      throw e;
+    }
+    const inChunk = new Map(chunk.map((p) => [p.n, p]));
+    const codeH = (c) => { const m = String(c || "").trim().toUpperCase().match(/^B(\d+)$/); const h = m && P.outline[+m[1] - 1]; return h ? h.id : null; };
+    const items = [];
+    for (const s of out.oneriler || []) {
+      const ps = [...new Set((s.p || []).map(Number).filter((n) => inChunk.has(n)))].sort((x, y) => x - y);
+      const body = ps.map((n) => inChunk.get(n)).filter((p) => !p.head);
+      if (!body.length) continue;
+      const isNew = /^YEN/i.test(String(s.h || ""));
+      const hid = isNew ? "" : codeH(s.h);
+      if (!isNew && !hid) continue;
+      const pages = [...new Set(body.map((p) => p.page).filter(Boolean))];
+      const first = pages.length ? String(pages[0]).split("–")[0] : "", lastp = pages.length ? String(pages[pages.length - 1]).split("–").pop() : "";
+      items.push({
+        id: uid(), p: body.map((p) => p.n), text: body.map((p) => p.text).join(" "),
+        page: first ? (first === lastp ? first : `${first}–${lastp}`) : "",
+        h: hid || "", yeni: isNew ? String(s.yeni || "").trim() : "", ust: isNew ? codeH(s.ust) || "" : "",
+        alt: [...new Set((s.alt || []).map(codeH).filter((x) => x && x !== hid))].slice(0, 3),
+        guven: /y[uü]k/i.test(s.guven) ? 3 : /d[uü][sş]/i.test(s.guven) ? 1 : 2,
+        neden: String(s.neden || "").trim(), madde: String(s.madde || "").trim(), fark: String(s.fark || "").trim(), ozet: String(s.ozet || "").trim(),
+        st: "new", added: [],
+      });
+    }
+    return { ozet: String(out.kaynak_ozeti || "").trim(), items };
+  }
+
+  async function analyzeArticle(aid) {
+    const a = art(aid), P = DB;
+    if (!a) return;
+    if (AI.running) { toast("Gemini şu an başka bir kaynağı okuyor"); return; }
+    if (!P.outline.length) { toast("Önce projenin başlıklarını gir"); show("outline"); return; }
+    if (!G().key) { askKey(() => analyzeArticle(aid)); return; }
+    const ctl = { stop: false };
+    AI.running = { aid, ctl, msg: "Hazırlanıyor…" };
+    delete AI.err[aid];
+    const say = (m) => aiProgress(aid, m);
+    refreshAIViews(aid);
+    try {
+      const src = await sourceParagraphs(a, say);
+      if (!src.paras.some((p) => !p.head)) throw new Error("Kaynakta okunacak paragraf bulunamadı.");
+      if (!P.map || P.map.sig !== outlineSig(P)) {
+        say("Gemini projenin başlıklarını öğreniyor…");
+        try { await buildMap(P, (m) => say("Başlıklar öğreniliyor · " + m), ctl); }
+        catch (e) { if (e instanceof KeyErr || e instanceof QuotaErr || e.message === "durduruldu") throw e; }
+      }
+      const chunks = chunkParas(src.paras, 24000);
+      const found = [];
+      let summary = "";
+      for (let i = 0; i < chunks.length; i++) {
+        const tag = chunks.length > 1 ? `Okunuyor ${i + 1}/${chunks.length}` : "Okunuyor";
+        say(tag + "…");
+        const r = await classifyChunk(P, a, src, chunks[i], i, chunks.length, (m) => say(`${tag} · ${m}`), ctl);
+        if (r.ozet && !summary) summary = r.ozet;
+        found.push(...r.items);
+      }
+      // aynı paragraf iki kez gelirse ilkini tut; önceki analizde eklenen/atlananları koru
+      const seen = new Set(), items = [];
+      for (const it of found.sort((x, y) => x.p[0] - y.p[0])) { const k = it.p.join(",") + "|" + it.h; if (!seen.has(k)) { seen.add(k); items.push(it); } }
+      const prev = await aiGet(aid);
+      const key = (t) => String(t).replace(/\s+/g, " ").trim().slice(0, 120);
+      const old = new Map();
+      ((prev && prev.items) || []).forEach((x) => { if (x.st !== "new") old.set(key(x.text), x); });
+      items.forEach((x) => { const o = old.get(key(x.text)); if (o) { x.st = o.st; x.added = o.added || []; } });
+      const rec = { at: Date.now(), sig: outlineSig(P), kind: src.kind, model: AI.lastModel, summary, items, nParas: src.paras.filter((p) => !p.head).length };
+      await aiPut(a, rec);
+      toast(items.length ? `Analiz bitti: ${items.length} öneri` : "Gemini bu kaynakta başlıklarına uyan paragraf bulamadı");
+    } catch (e) {
+      if (e.message === "durduruldu") toast("Analiz durduruldu");
+      else if (e instanceof KeyErr) { toast(e.message); askKey(() => analyzeArticle(aid)); }
+      else if (e instanceof QuotaErr) AI.err[aid] = "Günlük ücretsiz Gemini kotası doldu. Yarın yeniden dene ya da Ayarlar'dan başka bir model yaz.";
+      else AI.err[aid] = "Analiz yapılamadı: " + e.message;
+      if (AI.err[aid]) toast(AI.err[aid]);
+    } finally {
+      AI.running = null;
+      refreshAIViews(aid);
+    }
+  }
+  function aiProgress(aid, m) {
+    if (AI.running) AI.running.msg = m;
+    document.querySelectorAll("[data-airun]").forEach((el) => (el.textContent = m));
+    if (view === "article" && A && A.id === aid) { const l = $("#aiRunLine"); l.hidden = false; l.textContent = m; }
+  }
+  function refreshAIViews(aid) {
+    if (view === "article" && A && A.id === aid) updateAIBox();
+    if (view === "ai" && AIV.aid === aid) renderAIView();
+    if (!$("#dAI").hidden && A && A.id === aid) renderPanelAI();
+    if (view === "outline") updateMapCard();
+    renderLib();
+  }
+
+  /* ---------- Makale sayfasındaki Gemini kutusu ---------- */
+  function updateAIBox() {
+    if (!A || view !== "article") return;
+    const st = $("#aiState"), run = $("#aiRun"), open = $("#aiOpen"), line = $("#aiRunLine");
+    const running = AI.running && AI.running.aid === A.id;
+    const hasText = !!(A.pdfName || (A.meta.type === "web" && A.meta.url));
+    const info = A.ai;
+    line.hidden = !running;
+    if (running) line.textContent = AI.running.msg || "Gemini okuyor…";
+    open.hidden = !info || running;
+    if (info) open.textContent = info.pending ? `Önerileri incele (${info.pending} bekliyor)` : "Önerileri aç";
+    open.className = "btn" + (info && info.pending ? " primary" : "");
+    run.disabled = false;
+    run.className = "btn" + (info ? "" : " primary");
+    $("#aiMsg").textContent = running ? "" : AI.err[A.id] || "";
+    if (running) { st.textContent = "Gemini kaynağı okuyor. Bu sırada başka sayfalara geçebilirsin; bitince haber verilir."; run.textContent = "Durdur"; return; }
+    if (!DB.outline.length) { st.textContent = "Gemini'nin öneri yapabilmesi için önce projenin başlıklarını ve iskeletini gir."; run.textContent = "Başlıkları gir"; return; }
+    if (!hasText) { st.textContent = "Gemini'nin okuyabilmesi için bu kaynağa PDF ekle ya da web bağlantısı gir."; run.textContent = "Gemini ile analiz et"; run.disabled = true; return; }
+    if (AI.running) { st.textContent = "Gemini şu an başka bir kaynağı okuyor; o bitince bunu başlatabilirsin."; run.textContent = "Gemini ile analiz et"; run.disabled = true; return; }
+    if (info) {
+      const stale = info.sig !== outlineSig(DB);
+      st.textContent = `${info.n} öneri var, ${info.pending} tanesi seni bekliyor.` + (stale ? " Başlıklar ya da iskelet analizden sonra değişti; yeniden analiz edersen öneriler güncel başlıklara göre yenilenir, eklediklerin korunur." : "");
+      run.textContent = "Yeniden analiz et";
+    } else {
+      st.textContent = "Gemini bu kaynağı baştan sona okur ve işe yarar her paragrafın projendeki hangi başlığa gireceğini gerekçesiyle önerir. Sen okuyup onaylarsın." + (A.pdfName && A.meta.type === "web" && A.meta.url ? " Kaynakta PDF olduğu için PDF okunur." : "");
+      run.textContent = "Gemini ile analiz et";
+    }
+  }
+  $("#aiRun").onclick = () => {
+    if (!A) return;
+    if (AI.running && AI.running.aid === A.id) { AI.running.ctl.stop = true; $("#aiRunLine").textContent = "Durduruluyor…"; return; }
+    if (!DB.outline.length) { show("outline"); return; }
+    analyzeArticle(A.id);
+  };
+  $("#aiOpen").onclick = () => A && openAIView(A.id);
+  function openAIView(aid) {
+    A = art(aid);
+    if (!A) return;
+    AIV.aid = aid;
+    AIV.focus = "";
+    show("ai");
+  }
+
+  /* ---------- Öneriler sayfası ---------- */
+  async function renderAIView() {
+    const a = art(AIV.aid);
+    if (!a) { show("welcome"); return; }
+    $("#aiTitle").textContent = a.meta.title;
+    $("#aiCite").textContent = apa(a.meta).cite;
+    const rec = await aiGet(a.id);
+    if (view !== "ai" || AIV.aid !== a.id) return;
+    const running = AI.running && AI.running.aid === a.id;
+    $("#aiRerun").textContent = running ? "Durdur" : rec ? "Yeniden analiz et" : "Gemini ile analiz et";
+    $("#aiRerun").disabled = !running && !!AI.running;
+    $("#aiRead").hidden = !(a.pdfName || (a.meta.type === "web" && a.meta.url));
+    $("#aiRunMsg").textContent = running ? "" : AI.err[a.id] || "";
+    renderAICards($("#aiBody"), rec, a, AIV, renderAIView);
+  }
+  $("#aiBack").onclick = () => openArticle(AIV.aid);
+  $("#aiRerun").onclick = () => { if (AI.running && AI.running.aid === AIV.aid) { AI.running.ctl.stop = true; return; } analyzeArticle(AIV.aid); };
+  $("#aiRead").onclick = () => { setPTab("ai"); if (wideReader()) { store.set("ok:panel", true); document.body.classList.add("notes-open"); } readNow(AIV.aid); };
+
+  /* ---------- Okurken yan paneldeki öneriler ---------- */
+  let ptab = store.get("ok:ptab", "notes");
+  function setPTab(t) {
+    ptab = t === "ai" ? "ai" : "notes";
+    store.set("ok:ptab", ptab);
+    document.querySelectorAll("[data-pt]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.pt === ptab)));
+    $('#noteCard [data-form="d"]').hidden = ptab !== "notes";
+    $("#dNotes").hidden = ptab !== "notes";
+    $("#dAI").hidden = ptab !== "ai";
+    const n = A && A.ai ? A.ai.pending : 0;
+    $('[data-pt="ai"]').textContent = n ? `Gemini önerileri (${n})` : "Gemini önerileri";
+    if (ptab === "ai") renderPanelAI();
+  }
+  const syncPanel = () => setPTab(ptab);
+  document.querySelectorAll("[data-pt]").forEach((b) => (b.onclick = () => setPTab(b.dataset.pt)));
+  async function renderPanelAI() {
+    const box = $("#dAI");
+    if (!A || box.hidden) return;
+    const a = A;
+    const rec = await aiGet(a.id);
+    if (A !== a || box.hidden) return;
+    renderAICards(box, rec, a, PAI, renderPanelAI);
+  }
+
+  /* ---------- Öneri kartları ---------- */
+  const CONF = { 3: "Güçlü eşleşme", 2: "Olası", 1: "Zayıf" };
+  function renderAICards(box, rec, a, S2, again) {
+    box.innerHTML = "";
+    box.classList.toggle("compact", !!S2.compact);
+    const running = AI.running && AI.running.aid === a.id;
+    if (running) { const p = document.createElement("p"); p.className = "airun"; p.dataset.airun = "1"; p.textContent = AI.running.msg || "Gemini okuyor…"; box.append(p); }
+    if (!rec || !rec.items) {
+      if (running) return;
+      const d = document.createElement("div");
+      d.className = "empty";
+      d.innerHTML = '<strong>Henüz öneri yok</strong><p></p><div class="btns"><button class="btn primary" type="button"></button></div>';
+      const hasText = !!(a.pdfName || (a.meta.type === "web" && a.meta.url));
+      d.querySelector("p").textContent = !DB.outline.length ? "Önce projenin başlıklarını ve iskeletini gir." : !hasText ? "Bu kaynakta okunacak metin yok; PDF ekle ya da web bağlantısı gir." : "Gemini bu kaynağı okuyup işe yarar her paragrafın hangi başlığa gireceğini önersin.";
+      const b = d.querySelector("button");
+      b.textContent = DB.outline.length ? "Gemini ile analiz et" : "Başlıkları gir";
+      b.disabled = (!!DB.outline.length && !hasText) || !!AI.running;
+      b.onclick = () => (DB.outline.length ? analyzeArticle(a.id) : show("outline"));
+      box.append(d);
+      return;
+    }
+    const items = rec.items;
+    const stale = rec.sig !== outlineSig(DB);
+    const keyOf = (x) => (x.h && H(x.h) ? x.h : "__");
+    if (!S2.compact) {
+      const sum = document.createElement("section");
+      sum.className = "card aisum";
+      sum.innerHTML = '<h3>Bu kaynak ne anlatıyor</h3><p class="lead"></p><p class="hint meta"></p>';
+      sum.querySelector(".lead").textContent = rec.summary || "Gemini özet yazmadı.";
+      sum.querySelector(".meta").textContent = `${rec.nParas} paragraf okundu, ${items.length} öneri çıktı. ${new Date(rec.at).toLocaleDateString("tr-TR", { day: "numeric", month: "long", year: "numeric" })}${rec.model ? ", " + rec.model : ""}.`;
+      if (stale) { const w = document.createElement("p"); w.className = "warn"; w.textContent = "Başlıklar ya da iskelet bu analizden sonra değişti. Yeniden analiz edersen öneriler güncel başlıklara göre yenilenir; eklediklerin ve atladıkların korunur."; sum.append(w); }
+      const cnt = {};
+      items.forEach((x) => { const k = keyOf(x); cnt[k] = (cnt[k] || 0) + 1; });
+      const cov = document.createElement("div");
+      cov.className = "cov";
+      const chip = (id, label, n) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.setAttribute("aria-pressed", String(S2.focus === id));
+        b.innerHTML = "<span></span><b></b>";
+        b.firstChild.textContent = label;
+        b.lastChild.textContent = n;
+        b.onclick = () => { S2.focus = S2.focus === id ? "" : id; again(); };
+        cov.append(b);
+      };
+      DB.outline.forEach((h) => { if (cnt[h.id]) chip(h.id, h.label || "(adsız başlık)", cnt[h.id]); });
+      if (cnt.__) chip("__", "Uygun başlık yok", cnt.__);
+      const covH = document.createElement("h3");
+      covH.textContent = "Hangi başlığa ne çıktı";
+      sum.append(covH, cov);
+      const none = DB.outline.filter((h) => !cnt[h.id]);
+      if (none.length) {
+        const det = document.createElement("details");
+        det.className = "nocov";
+        det.innerHTML = "<summary></summary><p></p>";
+        det.firstChild.textContent = `Bu kaynaktan öneri çıkmayan ${none.length} başlık`;
+        det.lastChild.textContent = none.map((h) => h.label || "(adsız başlık)").join("; ");
+        sum.append(det);
+      }
+      box.append(sum);
+    } else if (rec.summary) {
+      const det = document.createElement("details");
+      det.className = "aisumc";
+      det.innerHTML = "<summary>Kaynağın özeti</summary><p></p>";
+      det.lastChild.textContent = rec.summary;
+      box.append(det);
+      if (stale) { const w = document.createElement("p"); w.className = "hint"; w.textContent = "Başlıklar analizden sonra değişti; yeniden analizle öneriler güncellenir."; box.append(w); }
+    }
+    // süzgeç
+    const counts = () => { const c = { new: 0, added: 0, skip: 0, all: items.length }; items.forEach((x) => c[x.st]++); return c; };
+    const bar = document.createElement("div");
+    bar.className = "aibar";
+    const seg = document.createElement("div");
+    seg.className = "seg2";
+    seg.setAttribute("role", "group");
+    seg.setAttribute("aria-label", "Önerileri süz");
+    const F = S2.compact ? [["new", "Bekleyen"], ["added", "Eklenen"], ["all", "Tümü"]] : [["new", "Bekleyen"], ["added", "Eklenen"], ["skip", "Atlanan"], ["all", "Tümü"]];
+    const recount = () => {
+      const c = counts();
+      seg.querySelectorAll("[data-f]").forEach((b) => (b.textContent = `${b.dataset.l} ${c[b.dataset.f]}`));
+      if (A && A.id === a.id && a.ai) $('[data-pt="ai"]').textContent = a.ai.pending ? `Gemini önerileri (${a.ai.pending})` : "Gemini önerileri";
+      renderLib();
+    };
+    F.forEach(([k, l]) => {
+      const b = document.createElement("button");
+      b.type = "button"; b.dataset.f = k; b.dataset.l = l;
+      b.setAttribute("aria-pressed", String(S2.filter === k));
+      b.onclick = () => { S2.filter = k; again(); };
+      seg.append(b);
+    });
+    bar.append(seg);
+    if (!S2.compact) {
+      const seg2 = document.createElement("div");
+      seg2.className = "seg2";
+      seg2.setAttribute("role", "group");
+      seg2.setAttribute("aria-label", "Sıralama");
+      [["h", "Başlığa göre"], ["p", "Kaynaktaki sırayla"]].forEach(([k, l]) => {
+        const b = document.createElement("button");
+        b.type = "button"; b.textContent = l;
+        b.setAttribute("aria-pressed", String(S2.order === k));
+        b.onclick = () => { S2.order = k; again(); };
+        seg2.append(b);
+      });
+      bar.append(seg2);
+    }
+    box.append(bar);
+    recount();
+    let list = items.filter((x) => S2.filter === "all" || x.st === S2.filter);
+    if (S2.focus) list = list.filter((x) => (S2.focus === "__" ? keyOf(x) === "__" : x.h === S2.focus || x.alt.includes(S2.focus)));
+    if (S2.focus) {
+      const f = document.createElement("p");
+      f.className = "hint";
+      f.innerHTML = '<span></span> <button type="button" class="btn link">Süzgeci kaldır</button>';
+      f.firstChild.textContent = `Yalnızca “${S2.focus === "__" ? "Uygun başlık yok" : (H(S2.focus) || {}).label || ""}” gösteriliyor.`;
+      f.querySelector("button").onclick = () => { S2.focus = ""; again(); };
+      box.append(f);
+    }
+    if (!list.length) {
+      const e = document.createElement("div");
+      e.className = "empty";
+      e.textContent = S2.filter === "new" ? "Bekleyen öneri kalmadı. Eklediklerini “Eklenen”den görebilirsin." : "Bu süzgece uyan öneri yok.";
+      box.append(e);
+      return;
+    }
+    const cards = (arr) => arr.sort((x, y) => x.p[0] - y.p[0]).forEach((it) => box.append(sugEl(it, rec, a, recount)));
+    if (S2.order === "h") {
+      const groups = new Map();
+      list.forEach((x) => { const k = keyOf(x); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(x); });
+      const head = (label, n, lv) => { const d = document.createElement("div"); d.className = "grp-h l" + lv; d.innerHTML = "<span></span><span class='cnt'></span>"; d.firstChild.textContent = label; d.lastChild.textContent = n + " öneri"; box.append(d); };
+      DB.outline.forEach((h) => { const g = groups.get(h.id); if (g) { head(h.label || "(adsız başlık)", g.length, h.level); cards(g); } });
+      if (groups.has("__")) { head("Uygun başlık yok", groups.get("__").length, 1); cards(groups.get("__")); }
+    } else cards(list);
+  }
+  function createSuggestedHeading(it) {
+    const label = (it.yeni || "").trim();
+    if (!label) return null;
+    const ex = DB.outline.find((h) => h.label.trim().toLocaleLowerCase("tr") === label.toLocaleLowerCase("tr"));
+    if (ex) return ex;
+    let at = null, level = levelOf(label);
+    const pi = it.ust ? DB.outline.findIndex((h) => h.id === it.ust) : -1;
+    if (pi >= 0) {
+      level = Math.min(4, DB.outline[pi].level + 1);
+      let j = pi + 1;
+      while (j < DB.outline.length && DB.outline[j].level > DB.outline[pi].level) j++;
+      at = j;
+    }
+    const h = addHeading(label, level, at);
+    refreshHeadingUI();
+    return h;
+  }
+  function sugEl(it, rec, a, recount) {
+    const el = document.createElement("article");
+    el.className = "sug c" + it.guven;
+    el.dataset.sid = it.id;
+    const range = it.p.length > 1 ? `${it.p[0]}–${it.p[it.p.length - 1]}` : it.p[0];
+    el.innerHTML = `<div class="sug-top"><span class="conf"></span><span class="where"></span></div>
+<blockquote class="sug-text"></blockquote><button type="button" class="btn link more" hidden>Tamamını göster</button>
+<p class="sug-ozet"><span class="lbl">Özü:</span> <span class="v"></span></p>
+<p class="sug-why"><span class="lbl">Neden bu başlık:</span> <span class="v"></span><span class="slot"></span></p>
+<div class="sug-alt"></div><div class="sug-new"></div>
+<div class="sug-act"><select data-hsel="sug" aria-label="Eklenecek başlık"></select><button type="button" class="btn primary" data-s="add"></button><button type="button" class="btn" data-s="sum">Özünü ekle</button><button type="button" class="btn" data-s="skip"></button><button type="button" class="btn link" data-s="show">Kaynakta göster</button></div>
+<p class="sug-done" hidden></p>`;
+    el.querySelector(".conf").textContent = CONF[it.guven] || "Olası";
+    el.querySelector(".where").textContent = `${rec.kind === "pdf" && it.page ? "s. " + it.page + ", " : ""}paragraf ${range}`;
+    const tx = el.querySelector(".sug-text");
+    tx.textContent = it.text;
+    const more = el.querySelector(".more");
+    if (it.text.length > 520) { more.hidden = false; more.onclick = () => { const o = tx.classList.toggle("open"); more.textContent = o ? "Kısalt" : "Tamamını göster"; }; }
+    if (it.ozet) el.querySelector(".sug-ozet .v").textContent = it.ozet; else el.querySelector(".sug-ozet").remove();
+    if (it.neden) el.querySelector(".sug-why .v").textContent = it.neden; else el.querySelector(".sug-why").remove();
+    if (it.madde && el.querySelector(".slot")) el.querySelector(".slot").textContent = `İskeletteki karşılığı: “${it.madde}”`;
+    const sel = el.querySelector("select");
+    fillHSelect(sel, it.h);
+    const altBox = el.querySelector(".sug-alt");
+    const alts = it.alt.filter((id) => H(id));
+    if (alts.length) {
+      altBox.innerHTML = '<span class="lbl">Şuna da uyabilir:</span> ';
+      alts.forEach((id) => {
+        const c = document.createElement("button");
+        c.type = "button"; c.className = "chip"; c.textContent = H(id).label || "(adsız başlık)";
+        c.onclick = () => { sel.value = id; sel.dataset.prev = id; paint(); };
+        altBox.append(c);
+      });
+      if (it.fark) { const f = document.createElement("span"); f.className = "fark"; f.textContent = it.fark; altBox.append(f); }
+    } else altBox.remove();
+    const nb = el.querySelector(".sug-new");
+    if (!(it.h && H(it.h))) {
+      if (it.yeni) {
+        nb.innerHTML = '<span class="lbl">Projede buna uygun başlık yok.</span> Gemini şu başlığı öneriyor: <b></b> <button type="button" class="btn">Bu başlığı oluştur</button>';
+        nb.querySelector("b").textContent = it.yeni;
+        nb.querySelector("button").onclick = () => {
+          const h = createSuggestedHeading(it);
+          if (!h) return;
+          fillHSelect(sel, h.id); paint();
+          nb.textContent = `“${h.label}” başlığı oluşturuldu. Aşağıdan bu başlığa ekleyebilirsin.`;
+          toast("Başlık eklendi: " + h.label);
+        };
+      } else nb.innerHTML = '<span class="lbl">Projede buna uygun başlık yok.</span> İstersen aşağıdan bir başlık seçip ekle.';
+    } else nb.remove();
+    const addB = el.querySelector('[data-s="add"]'), sumB = el.querySelector('[data-s="sum"]'), skipB = el.querySelector('[data-s="skip"]'), doneP = el.querySelector(".sug-done");
+    const paint = () => {
+      el.classList.toggle("done", it.st === "added");
+      el.classList.toggle("skipped", it.st === "skip");
+      const already = it.added.includes(sel.value);
+      addB.textContent = it.added.length ? (already ? "Bu başlıkta var" : "Bu başlığa da ekle") : "Paragrafı ekle";
+      addB.disabled = already || sel.value === "__new";
+      sumB.disabled = !it.ozet || sel.value === "__new";
+      skipB.textContent = it.st === "skip" ? "Atlamayı geri al" : "Atla";
+      skipB.hidden = it.st === "added";
+      const labels = it.added.map((id) => (H(id) ? H(id).label : id === "" ? "Başlıksız" : null)).filter(Boolean);
+      doneP.textContent = it.st === "added" ? "✓ Eklendi: " + labels.join(", ") : it.st === "skip" ? "Atlandı. Gemini sonraki analizlerde benzerlerini önermemeye çalışır." : "";
+      doneP.hidden = !doneP.textContent;
+    };
+    bindHSelect(sel, () => paint());
+    addB.onclick = () => addSug(a, rec, it, sel.value, "para", paint, recount);
+    sumB.onclick = () => addSug(a, rec, it, sel.value, "sum", paint, recount);
+    skipB.onclick = async () => {
+      const t = clip(it.text, 160);
+      if (it.st === "skip") { it.st = "new"; DB.learn = (DB.learn || []).filter((l) => !(l.skip && l.t === t)); }
+      else { it.st = "skip"; learnPush({ t, from: it.h, skip: true }); }
+      saveDB();
+      await aiPut(a, rec);
+      paint(); recount();
+    };
+    el.querySelector('[data-s="show"]').onclick = () => showInSource(a.id, it, rec.kind);
+    paint();
+    return el;
+  }
+  async function addSug(a, rec, it, hid, mode, paint, recount) {
+    if (hid === "__new") return;
+    const text = mode === "sum" ? it.ozet : it.text;
+    if (!text) return;
+    DB.notes.push({ id: uid(), articleId: a.id, kind: mode === "sum" ? "free" : "quote", hid, text, page: it.page || "", comment: "", created: Date.now(), ai: 1 });
+    if (!it.added.includes(hid)) it.added.push(hid);
+    it.st = "added";
+    const t = clip(it.text, 160);
+    DB.learn = (DB.learn || []).filter((l) => !(l.skip && l.t === t));
+    if (hid !== it.h && hid) learnPush({ t, from: it.h || "", to: hid });
+    saveDB();
+    await aiPut(a, rec);
+    paint(); recount();
+    if (A && A.id === a.id) renderArticleNotes();
+    toast((mode === "sum" ? "Özü eklendi" : "Paragraf eklendi") + " · " + (H(hid) ? H(hid).label : "Başlıksız"));
+  }
+  async function showInSource(aid, it, kind) {
+    const flash = (el) => { el.classList.remove("flash"); void el.offsetWidth; el.classList.add("flash"); setTimeout(() => el.classList.remove("flash"), 2600); };
+    if (kind === "pdf") {
+      const open = !$("#readerCard").hidden && A && A.id === aid && R.pages.length;
+      if (!open) {
+        if (!$("#webCard").hidden) closeWebReader();
+        openArticle(aid);
+        let rec = null;
+        try { rec = await IDB.get(aid); } catch (e) {}
+        if (!rec) { toast("PDF bu cihazda bulunamadı"); return; }
+        if (!(await openReader(new Uint8Array(rec.data), rec.name))) return;
+      }
+      const p = R.pages[(parseInt(String(it.page), 10) || 1) - 1];
+      if (!p) return;
+      $("#pages").scrollTop = p.div.offsetTop - 8;
+      updateVisible();
+      flash(p.div);
+    } else {
+      const open = !$("#webCard").hidden && A && A.id === aid;
+      if (!open) {
+        if (!$("#readerCard").hidden) closeReader();
+        openArticle(aid);
+        await openWebReader(false);
+      }
+      const k = it.text.slice(0, 50);
+      const el = trBlocks().find((x) => { const s = srcText(x); return s.length > 1 && (s.startsWith(k.slice(0, 40)) || k.startsWith(s.slice(0, 40))); });
+      if (el) { el.scrollIntoView({ block: "center" }); flash(el); }
+    }
+    if (wideReader()) { document.body.classList.add("notes-open"); if (ptab !== "ai") setPTab("ai"); }
+    else document.body.classList.remove("notes-open");
+  }
+
+  /* ---------- Başlıklar sayfası: Gemini'nin başlık haritası ---------- */
+  function mapHTML(m) {
+    const row = (t, v) => (v && (Array.isArray(v) ? v.length : v) ? `<dt>${t}</dt><dd>${esc(Array.isArray(v) ? v.join(t === "Anahtar kelimeler" ? ", " : "; ") : v)}</dd>` : "");
+    return `<dl>${row("Rolü", m.rol)}${row("İçine girenler", m.icerir)}${row("Anahtar kelimeler", m.anahtar)}${row("Buraya girmeyenler", m.icermez)}</dl>`;
+  }
+  function updateMapCard() {
+    const st = $("#mapState"), b = $("#mapRun");
+    const fresh = DB.map && DB.map.sig === outlineSig(DB);
+    b.disabled = AI.mapping || !DB.outline.length || (!!AI.running && !AI.mapping);
+    b.textContent = AI.mapping ? "Öğreniyor…" : fresh ? "Yeniden öğret" : "Gemini başlıkları öğrensin";
+    b.className = "btn" + (fresh ? "" : " primary");
+    if (!DB.outline.length) st.textContent = "Başlıkları ekleyince Gemini onları ve iskeleti inceleyip her başlığın neyi kapsayıp neyi kapsamadığını çıkarır.";
+    else if (AI.mapping) st.textContent = AI.mapMsg || "Gemini başlıkları inceliyor…";
+    else if (!G().key) st.textContent = "Gemini anahtarını girince Gemini bu başlıkları ve iskeleti inceleyip her başlığın sınırlarını çıkarır. Kaynak analizleri bu haritayla yapılır.";
+    else if (fresh) st.textContent = `Gemini ${Object.keys(DB.map.items).length} başlığı öğrendi. Her başlığın altındaki “Gemini'nin anladığı” kısmından doğru anlayıp anlamadığını kontrol et; yanlış anladıysa o başlığın iskeletini netleştirip yeniden öğret.`;
+    else if (DB.map) st.textContent = "Başlıklar ya da iskelet değişti. Gemini bir sonraki analizden önce kendiliğinden yeniden öğrenir; istersen şimdi öğret.";
+    else st.textContent = "Gemini bu başlıkları henüz öğrenmedi. İlk analizden önce kendiliğinden öğrenir; istersen şimdi öğret ve nasıl anladığını kontrol et.";
+  }
+  $("#mapRun").onclick = async () => {
+    if (!G().key) { askKey(() => $("#mapRun").click()); return; }
+    const P = DB;
+    AI.mapping = true;
+    updateMapCard();
+    try {
+      const m = await buildMap(P, (x) => { AI.mapMsg = "Gemini başlıkları inceliyor · " + x; updateMapCard(); }, { stop: false });
+      toast(m ? "Gemini başlıkları öğrendi" : "Başlıklar bu sırada değişti; yeniden dene");
+    } catch (e) {
+      if (e instanceof KeyErr) { toast(e.message); askKey(); }
+      else toast("Öğrenilemedi: " + e.message);
+    } finally {
+      AI.mapping = false; AI.mapMsg = "";
+      if (view === "outline" && DB === P) renderOutline();
+    }
+  };
+
+  BK = skeletonEditor($("#bulkText"), $("#bulkPreview"));
+
   /* ---------- Başlangıç ---------- */
   refreshHeadingUI();
+  updateProjUI();
+  syncPanel();
   if (!DB.articles.length && !DB.outline.length) show("welcome");
   else show("notes", window.matchMedia("(max-width: 899px)").matches && !DB.notes.length ? "list" : "main");
 })();
