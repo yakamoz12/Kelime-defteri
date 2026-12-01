@@ -817,6 +817,17 @@ async function lessonBlob(i){
   const bufs=[];let n=0;for(const r of recs){const b=await r.blob.arrayBuffer();bufs.push(b);n+=b.byteLength}
   return {blob:new Blob([wavHeader(n,recs[0].rate),...bufs],{type:'audio/wav'}),ext:'wav'};
 }
+let partPlayer=null;
+async function playPart(id){
+  const r=await audioGet(id);
+  const blob=r.fmt==='mp3'?r.blob:new Blob([wavHeader(r.blob.size,r.rate),r.blob],{type:'audio/wav'});
+  if(!partPlayer){partPlayer=document.createElement('div');partPlayer.className='card';partPlayer.style.margin='10px 0'}
+  const old=partPlayer.dataset.url;if(old)URL.revokeObjectURL(old);
+  const url=URL.createObjectURL(blob);partPlayer.dataset.url=url;
+  const [, l, n]=/^L(\d{3})P(\d{3})$/.exec(id);
+  partPlayer.innerHTML=`<small class="hint" style="margin:0">${+l}. ders, ${+n}. parça. Oynatmak için ▶’ye bas.</small><audio controls preload="auto" src="${url}"></audio>`;
+  setStatus(`${+l}. dersin ${+n}. parçası hazır, yukarıdaki oynatıcıdan dinle.`,'ok');
+}
 async function prep(i){
   const l=S.lessons[i];setStatus(`${i+1}. ders hazırlanıyor…`);
   const {blob,ext}=await lessonBlob(i);
@@ -923,8 +934,19 @@ function renderS5(){
     h+=`<div class="card"><b>Hata nedeni</b>${Object.entries(reasons).map(([m,c])=>`<small class="hint" style="display:block;margin-top:6px">${c} parça: ${esc(m)}</small>`).join('')}</div>`;
   }
   if(S.ttsTest)h+=`<div class="card"><b>Ses ayarı testi</b>${S.ttsTest.results.map(r=>`<div class="lesson"><div class="grow">${esc(r.label)}${r.ok?'':`<small>${esc(r.msg)}</small>`}</div><span class="badge ${r.ok?'ok':'err'}">${r.ok?'Çalışıyor':'Hata'}</span></div>`).join('')}${S.ttsTest.size?`<p class="hint">${esc(S.ttsTest.size)}</p>`:''}${S.ttsTest.verdict?`<p style="margin:8px 0 0"><b>${esc(S.ttsTest.verdict)}</b></p>`:''}</div>`;
+  const ready=S.lessons.map((l,i)=>({l,i,ps:(l.parts||[]).filter(p=>p.turns?.length||p.audio)})).filter(x=>x.ps.some(p=>p.audio));
+  if(ready.length){
+    h+=`<div class="card"><b>Gelen sesler</b><div id="partSlot"></div>${ready.map(({l,i,ps})=>{
+      const got=ps.filter(p=>p.audio),done=got.length===ps.length,sec=got.reduce((a,p)=>a+(p.sec||0),0);
+      return `<div class="lesson"><div class="grow"><b>${i+1}. ${esc(l.title)}</b><small>${done?'Tamamı geldi, ':''}${got.length}/${ps.length} parça, ${fmtDur(sec/60)}</small>
+        <details><summary style="font-weight:500;font-size:.9rem">Parçaları dinle</summary><div class="row" style="margin-top:8px">${got.map(p=>`<button class="secondary" style="min-height:40px;padding:8px 12px" data-act="part" data-id="${p.id}">${+p.id.slice(5)}. parça</button>`).join('')}</div></details>
+        <div id="s5slot${i}"></div></div>${done&&!preps.has(i)?`<button class="secondary" data-act="prep" data-i="${i}">Dersi dinle / indir</button>`:''}</div>`;
+    }).join('')}</div>`;
+  }
   h+=`<p class="hint">Son kontrol: ${lastCheckText()}</p>`;
   $('ttsBox').innerHTML=h;
+  for(const [i,el] of preps){const s=$('s5slot'+i);if(s)s.append(el)}
+  if(partPlayer&&$('partSlot'))$('partSlot').append(partPlayer);
   $('testT').hidden=!(failed&&!pend&&invalid);
   $('retryT').hidden=!(failed&&!pend&&(!invalid||cand));
 }
@@ -993,6 +1015,7 @@ document.addEventListener('click',e=>{
   const i=+b.dataset.i;
   if(b.dataset.act==='replan')run(async()=>{if(!confirm(`Plan yeniden çıkarılsın mı? Maliyeti yaklaşık ${tl(planEst())}.`))return;S.planned=false;render();await analyze()});
   if(b.dataset.act==='prep')run(()=>prep(i));
+  if(b.dataset.act==='part')run(()=>playPart(b.dataset.id));
 });
 $('pdf').onchange=()=>{
   const f=$('pdf').files[0];if(!f)return;
