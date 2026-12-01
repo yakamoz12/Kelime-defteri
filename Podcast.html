@@ -817,16 +817,20 @@ async function lessonBlob(i){
   const bufs=[];let n=0;for(const r of recs){const b=await r.blob.arrayBuffer();bufs.push(b);n+=b.byteLength}
   return {blob:new Blob([wavHeader(n,recs[0].rate),...bufs],{type:'audio/wav'}),ext:'wav'};
 }
-let partPlayer=null;
+let partPlayer=null,prepping=false;const openParts=new Set();
 async function playPart(id){
+  const [, l, n]=/^L(\d{3})P(\d{3})$/.exec(id);
   const r=await audioGet(id);
   const blob=r.fmt==='mp3'?r.blob:new Blob([wavHeader(r.blob.size,r.rate),r.blob],{type:'audio/wav'});
-  if(!partPlayer){partPlayer=document.createElement('div');partPlayer.className='card';partPlayer.style.margin='10px 0'}
+  if(!partPlayer){partPlayer=document.createElement('div');partPlayer.style.margin='10px 0 0'}
   const old=partPlayer.dataset.url;if(old)URL.revokeObjectURL(old);
-  const url=URL.createObjectURL(blob);partPlayer.dataset.url=url;
-  const [, l, n]=/^L(\d{3})P(\d{3})$/.exec(id);
-  partPlayer.innerHTML=`<small class="hint" style="margin:0">${+l}. ders, ${+n}. parça. Oynatmak için ▶’ye bas.</small><audio controls preload="auto" src="${url}"></audio>`;
-  setStatus(`${+l}. dersin ${+n}. parçası hazır, yukarıdaki oynatıcıdan dinle.`,'ok');
+  const url=URL.createObjectURL(blob);
+  partPlayer.dataset.url=url;partPlayer.dataset.lesson=String(+l-1);
+  partPlayer.innerHTML=`<small class="hint" style="margin:0">${+n}. parça (${(blob.size/1048576).toFixed(1)} MB). Çalmazsa ▶’ye bas.</small><audio controls playsinline preload="auto" src="${url}"></audio>`;
+  const slot=$('pp'+(+l-1));if(slot)slot.append(partPlayer);
+  const a=partPlayer.querySelector('audio');
+  a.onerror=()=>log(`${id} çalınamadı (biçim: ${r.fmt}, ${r.rate} Hz). Bana bu mesajı gönder.`,'err');
+  try{await a.play()}catch{}
 }
 async function prep(i){
   const l=S.lessons[i];setStatus(`${i+1}. ders hazırlanıyor…`);
@@ -936,17 +940,17 @@ function renderS5(){
   if(S.ttsTest)h+=`<div class="card"><b>Ses ayarı testi</b>${S.ttsTest.results.map(r=>`<div class="lesson"><div class="grow">${esc(r.label)}${r.ok?'':`<small>${esc(r.msg)}</small>`}</div><span class="badge ${r.ok?'ok':'err'}">${r.ok?'Çalışıyor':'Hata'}</span></div>`).join('')}${S.ttsTest.size?`<p class="hint">${esc(S.ttsTest.size)}</p>`:''}${S.ttsTest.verdict?`<p style="margin:8px 0 0"><b>${esc(S.ttsTest.verdict)}</b></p>`:''}</div>`;
   const ready=S.lessons.map((l,i)=>({l,i,ps:(l.parts||[]).filter(p=>p.turns?.length||p.audio)})).filter(x=>x.ps.some(p=>p.audio));
   if(ready.length){
-    h+=`<div class="card"><b>Gelen sesler</b><div id="partSlot"></div>${ready.map(({l,i,ps})=>{
+    h+=`<div class="card"><b>Gelen sesler</b>${ready.map(({l,i,ps})=>{
       const got=ps.filter(p=>p.audio),done=got.length===ps.length,sec=got.reduce((a,p)=>a+(p.sec||0),0);
       return `<div class="lesson"><div class="grow"><b>${i+1}. ${esc(l.title)}</b><small>${done?'Tamamı geldi, ':''}${got.length}/${ps.length} parça, ${fmtDur(sec/60)}</small>
-        <details><summary style="font-weight:500;font-size:.9rem">Parçaları dinle</summary><div class="row" style="margin-top:8px">${got.map(p=>`<button class="secondary" style="min-height:40px;padding:8px 12px" data-act="part" data-id="${p.id}">${+p.id.slice(5)}. parça</button>`).join('')}</div></details>
+        <details data-parts="${i}"${openParts.has(i)?' open':''}><summary style="font-weight:500;font-size:.9rem">Parçaları dinle</summary><div class="row" style="margin-top:8px">${got.map(p=>`<button class="secondary" style="min-height:40px;padding:8px 12px" data-act="part" data-id="${p.id}">${+p.id.slice(5)}. parça</button>`).join('')}</div><div id="pp${i}"></div></details>
         <div id="s5slot${i}"></div></div>${done&&!preps.has(i)?`<button class="secondary" data-act="prep" data-i="${i}">Dersi dinle / indir</button>`:''}</div>`;
     }).join('')}</div>`;
   }
   h+=`<p class="hint">Son kontrol: ${lastCheckText()}</p>`;
   $('ttsBox').innerHTML=h;
   for(const [i,el] of preps){const s=$('s5slot'+i);if(s)s.append(el)}
-  if(partPlayer&&$('partSlot'))$('partSlot').append(partPlayer);
+  if(partPlayer&&$('pp'+partPlayer.dataset.lesson))$('pp'+partPlayer.dataset.lesson).append(partPlayer);
   $('testT').hidden=!(failed&&!pend&&invalid);
   $('retryT').hidden=!(failed&&!pend&&(!invalid||cand));
 }
@@ -1009,13 +1013,18 @@ document.addEventListener('change',e=>{
     S.target=Math.round(h*60);customMode=true;applyTarget();render();save();
   }
 });
-document.addEventListener('toggle',e=>{const d=e.target;if(d.dataset?.scr!==undefined&&d.open){const b=d.querySelector('.script');if(!b.textContent)b.textContent=S.lessons[+d.dataset.scr]?.script||''}},true);
+document.addEventListener('toggle',e=>{const d=e.target;if(d.dataset?.parts!==undefined){d.open?openParts.add(+d.dataset.parts):openParts.delete(+d.dataset.parts)}if(d.dataset?.scr!==undefined&&d.open){const b=d.querySelector('.script');if(!b.textContent)b.textContent=S.lessons[+d.dataset.scr]?.script||''}},true);
 document.addEventListener('click',e=>{
-  const b=e.target.closest('[data-act]');if(!b||busy)return;
+  const b=e.target.closest('[data-act]');if(!b)return;
   const i=+b.dataset.i;
+  if(b.dataset.act==='part'){playPart(b.dataset.id).catch(err=>log(err.message,'err'));return}
+  if(b.dataset.act==='prep'&&busy){
+    if(prepping)return;prepping=true;
+    prep(i).catch(err=>log(err.message,'err')).finally(()=>{prepping=false;render()});return;
+  }
+  if(busy)return;
   if(b.dataset.act==='replan')run(async()=>{if(!confirm(`Plan yeniden çıkarılsın mı? Maliyeti yaklaşık ${tl(planEst())}.`))return;S.planned=false;render();await analyze()});
   if(b.dataset.act==='prep')run(()=>prep(i));
-  if(b.dataset.act==='part')run(()=>playPart(b.dataset.id));
 });
 $('pdf').onchange=()=>{
   const f=$('pdf').files[0];if(!f)return;
