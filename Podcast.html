@@ -276,6 +276,14 @@ function toPCM(d){
   if(a.length%2)a=a.subarray(0,a.length-1);
   return {pcm:a,rate};
 }
+const STRAY=/[\u0900-\u0DFF\u0E00-\u0E7F\u2E80-\u9FFF\uAC00-\uD7AF\uF900-\uFAFF\uFE30-\uFE4F\uFF00-\uFFEF\u{20000}-\u{2FA1F}]/gu;
+function parseLoose(txt){
+  const a=String(txt).replace(/^\s*```(?:json)?\s*|\s*```\s*$/g,'');
+  const m=a.match(/\{[\s\S]*\}/),b=m?m[0]:a;
+  const c=b.replace(STRAY,'').replace(/,\s*([}\]])/g,'$1');
+  for(const x of [a,b,c]){try{return JSON.parse(x)}catch{}}
+  return null;
+}
 /*END*/
 
 const blank=()=>({v:2,pid:rid(),step:1,modelList:[],models:{text:'',tts:''},
@@ -348,7 +356,10 @@ async function batchRows(r){
   if(file){
     const res=await fetch(DL+file+':download?alt=media',{headers:{'x-goog-api-key':key()}});
     if(!res.ok)throw Error('Sonuç dosyası indirilemedi ('+res.status+').');
-    return (await res.text()).split('\n').filter(s=>s.trim()).map(s=>JSON.parse(s));
+    const rows=[];let bad=0;
+    for(const line of (await res.text()).split('\n')){if(!line.trim())continue;try{rows.push(JSON.parse(line))}catch{bad++}}
+    if(bad)log(`Sonuç dosyasında ${bad} satır okunamadı; o parçalar başarısız sayılacak.`,'err');
+    return rows;
   }
   return [];
 }
@@ -500,6 +511,7 @@ En fazla 80 ders.
 KİTAP METNİ:
 `;
 const baseTotal=()=>S.lessons.reduce((a,l)=>a+(l.base||0),0);
+const PLAN_SCHEMA={type:'OBJECT',properties:{lessons:{type:'ARRAY',items:{type:'OBJECT',properties:{title:{type:'STRING'},start:{type:'INTEGER'},end:{type:'INTEGER'},minutes:{type:'INTEGER'},topics:{type:'ARRAY',items:{type:'STRING'}}},required:['title','start','end','minutes','topics']}}},required:['lessons']};
 function applyTarget(){const bt=baseTotal(),f=S.target>0&&bt?S.target/bt:1;for(const l of S.lessons)l.minutes=Math.max(2,Math.round(l.base*f))}
 function depthMode(){const bt=baseTotal(),f=bt?plannedMinutes()/bt:1;return f>=.85?'full':f>=.5?'focus':'summary'}
 let customMode=false;
@@ -511,13 +523,16 @@ async function analyze(){
   log(sampled?'Kitap çok uzun; her sayfanın başı kullanılarak plan çıkarılıyor. Ekranı açık tut.':'Kitap analiz ediliyor, 1–3 dakika sürebilir. Ekranı açık tut.');
   prog(.2);
   const prompt=planPrompt(n)+src;
-  const j=await api(`models/${S.models.text}:generateContent`,{contents:[{role:'user',parts:[{text:prompt}]}],generationConfig:{temperature:.3,maxOutputTokens:Math.min(32768,outLimit()),responseMimeType:'application/json'}});
+  const url=`models/${S.models.text}:generateContent`;
+  const body={contents:[{role:'user',parts:[{text:prompt}]}],generationConfig:{temperature:.2,maxOutputTokens:Math.min(32768,outLimit()),responseMimeType:'application/json',responseSchema:PLAN_SCHEMA}};
+  let j;
+  try{j=await api(url,body)}
+  catch(e){if(e.http===400&&/schema/i.test(e.message)){delete body.generationConfig.responseSchema;j=await api(url,body)}else throw e}
   charge('plan-'+rid(),'Ders planı','text','n',j.usageMetadata,{in:prompt.length/3.6,out:8000});
   await save();prog(.9);
   if(j.candidates?.[0]?.finishReason==='MAX_TOKENS')throw Error('Plan yarıda kesildi. “Analizi başlat”a yeniden bas.');
-  const txt=respText(j);let plan;
-  try{plan=JSON.parse(txt.replace(/^\s*```(?:json)?\s*|\s*```\s*$/g,''))}
-  catch{const m=txt.match(/\{[\s\S]*\}/);if(!m)throw Error('Plan okunamadı. “Analizi başlat”a yeniden bas.');plan=JSON.parse(m[0])}
+  const plan=parseLoose(respText(j));
+  if(!plan)throw Error('Modelin yanıtı bozuk geldi, plan okunamadı. “Analizi başlat”a yeniden bas; plan yeniden istenir.');
   const L=[];
   for(const l of (plan.lessons||[]).slice(0,80)){
     let a=parseInt(l.start),b=parseInt(l.end);if(!Number.isFinite(a)||!Number.isFinite(b))continue;
@@ -598,7 +613,7 @@ async function refreshScripts(){
         if(row.response){
           charge(job.name+':'+key,'Senaryo '+(i+1),'text','b',row.response.usageMetadata);
           try{
-            const text=respText(row.response),turns=parseTurns(text);
+            const text=respText(row.response).replace(STRAY,''),turns=parseTurns(text);
             if(turns.length<4)throw Error('A:/B: biçiminde konuşma bulunamadı');
             Object.assign(l,{script:text,turns,words:turns.reduce((a,t)=>a+wc(t.t),0),st:'ok',err:'',trunc:row.response.candidates?.[0]?.finishReason==='MAX_TOKENS'});
           }catch(e){if(l.st!=='ok'){l.st='fail';l.err=e.message}}
@@ -938,7 +953,7 @@ $('exportBtn').onclick=()=>download(new Blob([JSON.stringify(S)],{type:'applicat
 $('importBtn').onclick=()=>$('importFile').click();
 $('importFile').onchange=()=>run(async()=>{
   const f=$('importFile').files[0];$('importFile').value='';if(!f)return;
-  const p=JSON.parse(await f.text());
+  let p;try{p=JSON.parse(await f.text())}catch{throw Error('Yedek dosyası okunamadı; dosya bozuk olabilir.')}
   if(p.v!==2||!Array.isArray(p.lessons))throw Error('Bu dosya geçerli bir proje yedeği değil.');
   if(!confirm('Mevcut proje yedektekiyle değiştirilsin mi?'))return;
   S={...blank(),...p};preps.clear();selectsFilled=false;
