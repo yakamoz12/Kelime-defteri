@@ -175,7 +175,7 @@ audio{width:100%;margin:10px 0 6px}
     <h2>Ses</h2>
     <p class="lead">Senaryolar Batch ile seslendiriliyor.</p>
     <div id="ttsBox"></div>
-    <div class="row"><button id="checkT" class="secondary">Durumu kontrol et</button><button id="retryT" class="secondary" hidden>Başarısızları yeniden gönder</button></div>
+    <div class="row"><button id="checkT" class="secondary">Durumu kontrol et</button><button id="testT" class="secondary" hidden>Ses ayarını test et</button><button id="retryT" class="secondary" hidden>Başarısızları yeniden gönder</button></div>
   </section>
 
   <section class="step" data-s="6" hidden>
@@ -249,11 +249,11 @@ function parseTurns(text){
   }
   return turns.filter(t=>t.t);
 }
-function makeParts(turns,no,tries=0){
+function makeParts(turns,no,tries=0,size=PART_WORDS){
   const segs=[];
-  for(const t of turns)for(const s of splitWords(t.t,300))segs.push({s:t.s,t:s});
+  for(const t of turns)for(const s of splitWords(t.t,Math.min(300,size)))segs.push({s:t.s,t:s});
   const groups=[];let cur=[],w=0;
-  for(const sg of segs){const n=wc(sg.t);if(cur.length&&w+n>PART_WORDS){groups.push(cur);cur=[];w=0}cur.push(sg);w+=n}
+  for(const sg of segs){const n=wc(sg.t);if(cur.length&&w+n>size){groups.push(cur);cur=[];w=0}cur.push(sg);w+=n}
   if(cur.length)groups.push(cur);
   return groups.map((g,k)=>({id:'L'+pad(no)+'P'+pad(k+1),turns:g,words:g.reduce((a,t)=>a+wc(t.t),0),job:null,tries,audio:false,sec:0,err:''}));
 }
@@ -289,7 +289,7 @@ function parseLoose(txt){
 const blank=()=>({v:2,pid:rid(),step:1,modelList:[],models:{text:'',tts:''},
   prices:{text:{n:['',''],b:['','']},tts:{n:['',''],b:['','']}},fx:50,extra:'',
   book:null,pages:[],lessons:[],target:0,planned:false,scriptJobs:[],ttsJobs:[],
-  submitting:null,ledger:[],lastCheck:0,recovered:false,created:Date.now()});
+  submitting:null,ledger:[],lastCheck:0,ttsVariant:'',ttsTried:[],ttsTest:null,partWords:PART_WORDS,recovered:false,created:Date.now()});
 let S=blank(), db=null, busy=false, wl=null;
 const memAudio=new Map(), preps=new Map();
 
@@ -371,22 +371,22 @@ async function listBatches(){
 function adopt(x){
   const list=x.kind==='S'?S.scriptJobs:S.ttsJobs;
   if(list.some(j=>j.name===x.name))return;
-  list.push({name:x.name,kind:x.kind,keys:x.keys||[],model:x.model||'',displayName:x.displayName,state:'BATCH_STATE_PENDING',done:false,date:Date.now()});
+  list.push({name:x.name,kind:x.kind,keys:x.keys||[],model:x.model||'',variant:x.variant||'',displayName:x.displayName,state:'BATCH_STATE_PENDING',done:false,date:Date.now()});
   for(const k of x.keys||[]){
     if(x.kind==='S'){const l=S.lessons[+k.slice(1)-1];if(l){l.st='sent';l.err=''}}
     else{const p=findPart(k);if(p){p.job=x.name;p.tries=(p.tries||0)+1;p.err=''}}
   }
 }
-async function createBatch(model,kind,reqs){
+async function createBatch(model,kind,reqs,extra={}){
   const displayName=`APS|${S.pid}|${kind}|${Date.now().toString(36)}`;
   const keys=reqs.map(r=>r.metadata.key);
-  S.submitting={displayName,kind,keys,model};await save();
+  S.submitting={displayName,kind,keys,model,...extra};await save();
   let j;
   try{j=await api(`models/${model}:batchGenerateContent`,{batch:{displayName,inputConfig:{requests:{requests:reqs}}}})}
   catch(e){if(e.http){S.submitting=null;await save()}throw e}
   const name=j.name||j.batch?.name;
   if(!/^batches\//.test(name||''))throw Error('Google iş kimliği döndürmedi. “Durumu kontrol et”e bas.');
-  adopt({name,kind,keys,model,displayName});
+  adopt({name,kind,keys,model,displayName,...extra});
   S.submitting=null;await save();
   return name;
 }
@@ -629,17 +629,87 @@ async function refreshScripts(){
     }
     await save();render();
   }
-  if(S.recovered)for(const [i,l] of S.lessons.entries())if(l.st==='ok'&&!(l.parts||[]).some(p=>!p.ghost))l.parts=mergeGhosts(l.parts,makeParts(l.turns,i+1,1));
+  if(S.recovered)for(const [i,l] of S.lessons.entries())if(l.st==='ok'&&!(l.parts||[]).some(p=>!p.ghost))l.parts=mergeGhosts(l.parts,makeParts(l.turns,i+1,1,S.partWords||PART_WORDS));
 }
 function mergeGhosts(old,fresh){for(const g of old||[]){const f=fresh.find(p=>p.id===g.id);if(f&&g.audio){f.audio=true;f.sec=g.sec;f.job=g.job}}return fresh}
 
 /* ---------- 5. ses ---------- */
 const TTS_PREFIX=`Aşağıdaki Türkçe akademik ders konuşmasını seslendir. ${NAME_A} dersi yürüten deneyimli bir profesör, ${NAME_B} aynı alandan bir akademisyen. Doğal, sakin, net ve öğretici bir tempoyla konuşsunlar.\n\n`;
-function ttsRequest(p){
-  const text=TTS_PREFIX+p.turns.map(t=>(t.s==='A'?NAME_A:NAME_B)+': '+t.t).join('\n');
-  return {contents:[{role:'user',parts:[{text}]}],generationConfig:{responseModalities:['AUDIO'],speechConfig:{multiSpeakerVoiceConfig:{speakerVoiceConfigs:[
+const TTS_VARIANTS=[
+  {id:'full',label:'İki ses, Türkçe üslup talimatıyla',multi:true,prefix:'tr',role:true},
+  {id:'norole',label:'İki ses, Türkçe talimat, sade istek',multi:true,prefix:'tr'},
+  {id:'docs',label:'İki ses, Google örneğindeki biçim',multi:true,prefix:'en'},
+  {id:'plain',label:'İki ses, talimatsız',multi:true},
+  {id:'lang',label:'İki ses, talimatsız, dil kodu tr-TR',multi:true,lang:true},
+  {id:'single',label:'Tek ses (yedek)',multi:false}
+];
+const INVALID=/invalid argument|INVALID_ARGUMENT/i;
+function ttsRequest(p,vid=S.ttsVariant||'full'){
+  const v=TTS_VARIANTS.find(x=>x.id===vid)||TTS_VARIANTS[0];
+  const lines=p.turns.map(t=>v.multi?(t.s==='A'?NAME_A:NAME_B)+': '+t.t:t.t).join('\n');
+  const pre=v.prefix==='tr'?TTS_PREFIX:v.prefix==='en'?`TTS the following conversation between ${NAME_A} and ${NAME_B}:\n`:'';
+  const speechConfig=v.multi?{multiSpeakerVoiceConfig:{speakerVoiceConfigs:[
     {speaker:NAME_A,voiceConfig:{prebuiltVoiceConfig:{voiceName:VOICE_A}}},
-    {speaker:NAME_B,voiceConfig:{prebuiltVoiceConfig:{voiceName:VOICE_B}}}]}}}};
+    {speaker:NAME_B,voiceConfig:{prebuiltVoiceConfig:{voiceName:VOICE_B}}}]}}
+    :{voiceConfig:{prebuiltVoiceConfig:{voiceName:VOICE_B}}};
+  if(v.lang)speechConfig.languageCode='tr-TR';
+  const content={parts:[{text:pre+lines}]};if(v.role)content.role='user';
+  return {contents:[content],generationConfig:{responseModalities:['AUDIO'],speechConfig}};
+}
+function triedVariants(){const t=new Set(S.ttsTried||[]);if(failedParts().some(p=>INVALID.test(p.err||'')))t.add(S.ttsVariant||'full');return t}
+function pickVariant(){
+  const ok=(S.ttsTest?.results||[]).filter(r=>r.ok).map(r=>r.id),tried=triedVariants();
+  return ok.find(id=>id!=='single'&&!tried.has(id))||(ok.includes('single')&&!tried.has('single')?'single':'');
+}
+async function ttsTry(p,vid){
+  try{
+    const j=await api(`models/${S.models.tts}:generateContent`,ttsRequest(p,vid));
+    charge('ttstest-'+rid(),'Ses testi','tts','n',j.usageMetadata,{in:p.words*2.3,out:p.words/WPM*60*AUDIO_TPS});
+    const d=(j.candidates?.[0]?.content?.parts||[]).find(x=>x.inlineData?.data);
+    return d?{ok:true}:{ok:false,msg:'ses dönmedi ('+(j.candidates?.[0]?.finishReason||'boş yanıt')+')'};
+  }catch(e){return {ok:false,net:!!e.net,msg:e.message}}
+}
+function rebuildParts(){
+  for(const [i,l] of S.lessons.entries()){
+    if(l.st!=='ok'||!l.turns?.length||(l.parts||[]).some(p=>p.audio||p.job))continue;
+    l.parts=makeParts(l.turns,i+1,1,S.partWords);
+  }
+}
+async function testTTS(){
+  const two=p=>p.turns?.length&&new Set(p.turns.map(t=>t.s)).size===2;
+  const src=failedParts().find(two)||allParts().find(two)||allParts().find(p=>p.turns?.length);
+  if(!src)throw Error('Test için senaryo bulunamadı.');
+  const cut=(t,n)=>t.split(/\s+/).slice(0,n).join(' ');
+  const small={id:'TEST',turns:['A','B'].map(s=>src.turns.find(t=>t.s===s)).filter(Boolean).map(t=>({s:t.s,t:cut(t.t,25)})),words:50};
+  const results=[];
+  for(const v of TTS_VARIANTS){
+    setStatus(`Ses ayarı deneniyor: ${v.label}`);
+    const r=await ttsTry(small,v.id);
+    if(r.net)throw Error(r.msg);
+    results.push({id:v.id,label:v.label,ok:r.ok,msg:r.msg||''});render();
+  }
+  S.ttsTest={date:Date.now(),results,size:'',verdict:''};
+  const cand=pickVariant();
+  if(!cand){
+    S.ttsTest.verdict=results.some(r=>r.ok)?'Çalışan ayar Batch’te zaten denenip reddedildi. Sorun Batch tarafında olabilir.':'Hiçbir ses ayarı çalışmadı. Hata mesajları yukarıda.';
+    return '';
+  }
+  setStatus('Gerçek uzunlukta bir parça deneniyor (30–60 sn)…');
+  const full=await ttsTry(src,cand);
+  if(full.ok)S.ttsTest.size=`Gerçek uzunlukta parça (${src.words} sözcük) sorunsuz.`;
+  else if(full.net)S.ttsTest.size='Gerçek uzunluk denenemedi (bağlantı zaman aşımı); mevcut parça boyutu korunuyor.';
+  else if(INVALID.test(full.msg)){
+    const half={id:'TEST',turns:[],words:0};let w=0;
+    for(const t of src.turns){if(w>=170)break;const tt=cut(t.t,170-w);half.turns.push({s:t.s,t:tt});w+=wc(tt)}
+    half.words=w;
+    const h=await ttsTry(half,cand);
+    if(!h.ok){S.ttsTest.verdict='Kısa örnek çalıştı ama gerçek parçalar reddedildi: '+h.msg;return ''}
+    S.partWords=170;rebuildParts();
+    S.ttsTest.size='Uzun parçalar reddedildi; parçalar 170 sözcüğe bölündü.';
+  }else{S.ttsTest.verdict='Gerçek uzunlukta deneme başarısız: '+full.msg;return ''}
+  S.ttsVariant=cand;
+  S.ttsTest.verdict=`Batch’te “${TTS_VARIANTS.find(v=>v.id===cand).label}” ayarıyla yeniden denenecek.`;
+  return cand;
 }
 const allParts=()=>S.lessons.flatMap(l=>l.parts||[]);
 const unsentParts=()=>allParts().filter(p=>!p.audio&&!p.job&&!(p.tries>0)&&p.turns?.length);
@@ -659,7 +729,7 @@ async function submitTTS(retry=false){
   for(let k=0;k<todo.length;k+=GROUP){
     const g=todo.slice(k,k+GROUP);
     setStatus(`Ses parçaları gönderiliyor: ${Math.min(k+GROUP,todo.length)}/${todo.length}. Ekranı kapatma.`);
-    try{await createBatch(S.models.tts,'T',g.map(p=>({request:ttsRequest(p),metadata:{key:p.id}})));sent+=g.length}
+    try{await createBatch(S.models.tts,'T',g.map(p=>({request:ttsRequest(p),metadata:{key:p.id}})),{variant:S.ttsVariant||'full'});sent+=g.length}
     catch(e){
       if(e.http===429||/RESOURCE_EXHAUSTED|quota/i.test(e.message)){log(`Google şu an daha fazla iş kabul etmiyor. Kalan ${todo.length-sent} parça bir sonraki kontrolde gönderilecek.`,'err');return sent}
       throw e;
@@ -696,14 +766,18 @@ async function refreshTTS(){
     setStatus(`Ses işleri sorgulanıyor: ${n+1}/${pending.length}`);
     const r=await api(job.name),st=bState(r);job.state=st;
     if(isOk(r,st)){
-      const rows=await batchRows(r),seen=new Set();
+      const rows=await batchRows(r),seen=new Set(),errs=new Map();
       for(const row of rows){
         const k=rowKey(row),p=findPart(k,true);if(!p)continue;seen.add(k);if(p.audio)continue;
         setStatus(`Ses alınıyor: ${k} (${n+1}/${pending.length})`);
         if(row.response){try{await acceptAudio(p,row.response,job.name+':'+k);p.job=job.name}catch(e){p.job=null;p.err=e.message;log(`${k}: ${e.message}`,'err')}}
-        else{p.job=null;p.err=row.error?.message||'hata'}
+        else{p.job=null;p.err=row.error?.message||'hata';errs.set(p.err,(errs.get(p.err)||0)+1)}
       }
       for(const k of job.keys)if(!seen.has(k)){const p=findPart(k);if(p&&!p.audio){p.job=null;p.err='yanıt gelmedi'}}
+      if(errs.size){
+        log('Google hata döndürdü: '+[...errs].map(([m,c])=>`${c} parça: ${m}`).join(' | '),'err');
+        if([...errs.keys()].some(m=>INVALID.test(m)))S.ttsTried=[...new Set([...(S.ttsTried||[]),job.variant||'full'])];
+      }
       job.done=true;
     }else if(isBad(r,st)){
       job.done=true;
@@ -829,10 +903,18 @@ function renderS5(){
   if(S.submitting||unsent)h+=`<div class="note">${unsent} parça henüz gönderilmedi. Ekranı açık tutup “Durumu kontrol et”e bas; gönderim kaldığı yerden devam eder.</div>`;
   else if(pend)h+=`<div class="note ok">Gönderildi. Telefonu kapatabilirsin. Uygulamayı açtığında durum kendiliğinden kontrol edilir.</div>`;
   else if(tot&&got===tot)h+=`<div class="note ok">Tüm sesler alındı. İlerle’ye basıp dersleri indir.</div>`;
-  else if(failed)h+=`<div class="note">${failed} parça başarısız oldu. “Başarısızları yeniden gönder” ile tekrar dene ya da onlarsız ilerle.</div>`;
+  const fp=failedParts(),invalid=fp.some(p=>INVALID.test(p.err||'')),cand=invalid?pickVariant():'';
+  if(failed&&!pend){
+    h+=invalid&&!cand?`<div class="note">${failed} parça başarısız oldu. Google isteğin biçimini kabul etmedi. Önce “Ses ayarını test et”e bas; uygulama çalışan ayarı bulur.</div>`
+      :`<div class="note">${failed} parça başarısız oldu. “Başarısızları yeniden gönder” ile tekrar dene ya da onlarsız ilerle.</div>`;
+    const reasons={};for(const p of fp){const m=p.err||'bilinmeyen hata';reasons[m]=(reasons[m]||0)+1}
+    h+=`<div class="card"><b>Hata nedeni</b>${Object.entries(reasons).map(([m,c])=>`<small class="hint" style="display:block;margin-top:6px">${c} parça: ${esc(m)}</small>`).join('')}</div>`;
+  }
+  if(S.ttsTest)h+=`<div class="card"><b>Ses ayarı testi</b>${S.ttsTest.results.map(r=>`<div class="lesson"><div class="grow">${esc(r.label)}${r.ok?'':`<small>${esc(r.msg)}</small>`}</div><span class="badge ${r.ok?'ok':'err'}">${r.ok?'Çalışıyor':'Hata'}</span></div>`).join('')}${S.ttsTest.size?`<p class="hint">${esc(S.ttsTest.size)}</p>`:''}${S.ttsTest.verdict?`<p style="margin:8px 0 0"><b>${esc(S.ttsTest.verdict)}</b></p>`:''}</div>`;
   h+=`<p class="hint">Son kontrol: ${lastCheckText()}</p>`;
   $('ttsBox').innerHTML=h;
-  $('retryT').hidden=!(failed&&!pend);
+  $('testT').hidden=!(failed&&!pend&&invalid);
+  $('retryT').hidden=!(failed&&!pend&&(!invalid||cand));
 }
 function renderS6(){
   $('dlBox').innerHTML=S.lessons.map((l,i)=>{
@@ -867,7 +949,7 @@ function render(){
   const n=nav();
   $('next').textContent=n.label||'';$('next').hidden=!n.label;$('next').disabled=busy||!n.ok;
   $('back').hidden=!n.back;$('back').disabled=busy;
-  for(const id of ['fetchModels','checkS','checkT','retryS','retryT','exportBtn','importBtn','recoverBtn','resetBtn','pdf'])$(id).disabled=busy;
+  for(const id of ['fetchModels','checkS','checkT','retryS','retryT','testT','exportBtn','importBtn','recoverBtn','resetBtn','pdf'])$(id).disabled=busy;
 }
 
 /* ---------- olaylar ---------- */
@@ -931,7 +1013,7 @@ $('next').onclick=()=>run(async()=>{
       const ok=S.lessons.map((l,i)=>l.st==='ok'?i:-1).filter(i=>i>=0),miss=S.lessons.length-ok.length;
       const words=ok.reduce((a,i)=>a+S.lessons[i].words,0);
       if(!confirm(`${miss?miss+' ders eksik; onlar olmadan devam edilecek.\n\n':''}Ses Batch ile gönderilecek.\n\nSüre: ${fmtDur(words/WPM)}\nTahmini ses maliyeti: ${tl(estAudio(words))}\n\n“Gönderildi” yazısını görene kadar ekranı kapatma. Onaylıyor musun?`))return;
-      for(const i of ok){const l=S.lessons[i];if(!(l.parts||[]).length)l.parts=makeParts(l.turns,i+1,0)}
+      for(const i of ok){const l=S.lessons[i];if(!(l.parts||[]).length)l.parts=makeParts(l.turns,i+1,0,S.partWords||PART_WORDS)}
       S.step=5;S.lastCheck=Date.now();await save();render();
       await submitTTS(false);break;
     }
@@ -944,9 +1026,21 @@ $('retryS').onclick=()=>run(async()=>{
   if(!confirm(`${idx.length} ders yeniden gönderilsin mi? Tahmini maliyet ${tl(estScripts(idx))}.`))return;
   await submitScripts(idx);log('Gönderildi. Telefonu kapatabilirsin.','ok');
 });
+$('testT').onclick=()=>run(async()=>{
+  if(!confirm('Ses ayarları denenecek: birkaç kısa deneme ve gerçek uzunlukta bir parça. 1–2 dakika sürer, maliyeti en fazla 4 TL civarı. Ekranı açık tut. Başlasın mı?'))return;
+  const v=await testTTS();
+  log('Ses testi: '+S.ttsTest.verdict,v?'ok':'err');
+});
 $('retryT').onclick=()=>run(async()=>{
-  const f=failedParts();if(!f.length)return;
-  if(!confirm(`${f.length} ses parçası yeniden gönderilsin mi? Tahmini maliyet ${tl(estAudio(f.reduce((a,p)=>a+p.words,0)))}.`))return;
+  if(!failedParts().length)return;
+  let extra='';
+  if(failedParts().some(p=>INVALID.test(p.err||''))){
+    const v=pickVariant();if(!v)throw Error('Önce “Ses ayarını test et”e bas.');
+    if(v==='single'&&!confirm('İki sesli ayarların hiçbiri çalışmadı. Tek sesle devam edilsin mi? Dersler tek kişi tarafından okunur.'))return;
+    S.ttsVariant=v;extra=`\nAyar: ${TTS_VARIANTS.find(x=>x.id===v).label}`;
+  }
+  const f=failedParts();
+  if(!confirm(`${f.length} ses parçası Batch ile yeniden gönderilsin mi?${extra}\nTahmini maliyet: ${tl(estAudio(f.reduce((a,p)=>a+p.words,0)))}\n\n“Gönderildi” yazısını görene kadar ekranı kapatma.`))return;
   await submitTTS(true);
 });
 $('exportBtn').onclick=()=>download(new Blob([JSON.stringify(S)],{type:'application/json'}),`podcast-yedek-${new Date().toISOString().slice(0,10)}.json`);
