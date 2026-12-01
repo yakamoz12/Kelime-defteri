@@ -374,7 +374,7 @@ function adopt(x){
   list.push({name:x.name,kind:x.kind,keys:x.keys||[],model:x.model||'',variant:x.variant||'',displayName:x.displayName,state:'BATCH_STATE_PENDING',done:false,date:Date.now()});
   for(const k of x.keys||[]){
     if(x.kind==='S'){const l=S.lessons[+k.slice(1)-1];if(l){l.st='sent';l.err=''}}
-    else{const p=findPart(k);if(p){p.job=x.name;p.tries=(p.tries||0)+1;p.err=''}}
+    else{const p=findPart(k);if(p){p.job=x.name;p.tries=(p.tries||0)+1;p.err='';p.variant=x.variant||''}}
   }
 }
 async function createBatch(model,kind,reqs,extra={}){
@@ -635,7 +635,10 @@ function mergeGhosts(old,fresh){for(const g of old||[]){const f=fresh.find(p=>p.
 
 /* ---------- 5. ses ---------- */
 const TTS_PREFIX=`Aşağıdaki Türkçe akademik ders konuşmasını seslendir. ${NAME_A} dersi yürüten deneyimli bir profesör, ${NAME_B} aynı alandan bir akademisyen. Doğal, sakin, net ve öğretici bir tempoyla konuşsunlar.\n\n`;
+const TTS_STYLE=`Türkçe bir akademik ders konuşması. ${NAME_A} dersi yürüten deneyimli bir profesör, ${NAME_B} aynı alandan bir akademisyen. Doğal, sakin, net ve öğretici bir tempoyla konuşsunlar.`;
 const TTS_VARIANTS=[
+  {id:'metaSys',label:'İki ses, konuşmacı etiketli parçalar ve üslup talimatı',multi:true,meta:true,sys:true},
+  {id:'meta',label:'İki ses, konuşmacı etiketli parçalar',multi:true,meta:true},
   {id:'full',label:'İki ses, Türkçe üslup talimatıyla',multi:true,prefix:'tr',role:true},
   {id:'norole',label:'İki ses, Türkçe talimat, sade istek',multi:true,prefix:'tr'},
   {id:'docs',label:'İki ses, Google örneğindeki biçim',multi:true,prefix:'en'},
@@ -644,8 +647,17 @@ const TTS_VARIANTS=[
   {id:'single',label:'Tek ses (yedek)',multi:false}
 ];
 const INVALID=/invalid argument|INVALID_ARGUMENT/i;
-function ttsRequest(p,vid=S.ttsVariant||'full'){
+function ttsRequest(p,vid=S.ttsVariant||'meta'){
   const v=TTS_VARIANTS.find(x=>x.id===vid)||TTS_VARIANTS[0];
+  const multiCfg={multiSpeakerVoiceConfig:{speakerVoiceConfigs:[
+    {speaker:NAME_A,voiceConfig:{prebuiltVoiceConfig:{voiceName:VOICE_A}}},
+    {speaker:NAME_B,voiceConfig:{prebuiltVoiceConfig:{voiceName:VOICE_B}}}]}};
+  if(v.meta){
+    const req={contents:[{role:'user',parts:p.turns.map(t=>({text:t.t,speechMetadata:{speaker:t.s==='A'?NAME_A:NAME_B}}))}],
+      generationConfig:{responseModalities:['AUDIO'],speechConfig:multiCfg}};
+    if(v.sys)req.systemInstruction={parts:[{text:TTS_STYLE}]};
+    return req;
+  }
   const lines=p.turns.map(t=>v.multi?(t.s==='A'?NAME_A:NAME_B)+': '+t.t:t.t).join('\n');
   const pre=v.prefix==='tr'?TTS_PREFIX:v.prefix==='en'?`TTS the following conversation between ${NAME_A} and ${NAME_B}:\n`:'';
   const speechConfig=v.multi?{multiSpeakerVoiceConfig:{speakerVoiceConfigs:[
@@ -656,7 +668,7 @@ function ttsRequest(p,vid=S.ttsVariant||'full'){
   const content={parts:[{text:pre+lines}]};if(v.role)content.role='user';
   return {contents:[content],generationConfig:{responseModalities:['AUDIO'],speechConfig}};
 }
-function triedVariants(){const t=new Set(S.ttsTried||[]);if(failedParts().some(p=>INVALID.test(p.err||'')))t.add(S.ttsVariant||'full');return t}
+function triedVariants(){const t=new Set(S.ttsTried||[]);for(const p of failedParts())if(INVALID.test(p.err||''))t.add(p.variant||'full');return t}
 function pickVariant(){
   const ok=(S.ttsTest?.results||[]).filter(r=>r.ok).map(r=>r.id),tried=triedVariants();
   return ok.find(id=>id!=='single'&&!tried.has(id))||(ok.includes('single')&&!tried.has('single')?'single':'');
@@ -729,7 +741,7 @@ async function submitTTS(retry=false){
   for(let k=0;k<todo.length;k+=GROUP){
     const g=todo.slice(k,k+GROUP);
     setStatus(`Ses parçaları gönderiliyor: ${Math.min(k+GROUP,todo.length)}/${todo.length}. Ekranı kapatma.`);
-    try{await createBatch(S.models.tts,'T',g.map(p=>({request:ttsRequest(p),metadata:{key:p.id}})),{variant:S.ttsVariant||'full'});sent+=g.length}
+    try{await createBatch(S.models.tts,'T',g.map(p=>({request:ttsRequest(p),metadata:{key:p.id}})),{variant:S.ttsVariant||'meta'});sent+=g.length}
     catch(e){
       if(e.http===429||/RESOURCE_EXHAUSTED|quota/i.test(e.message)){log(`Google şu an daha fazla iş kabul etmiyor. Kalan ${todo.length-sent} parça bir sonraki kontrolde gönderilecek.`,'err');return sent}
       throw e;
@@ -776,7 +788,7 @@ async function refreshTTS(){
       for(const k of job.keys)if(!seen.has(k)){const p=findPart(k);if(p&&!p.audio){p.job=null;p.err='yanıt gelmedi'}}
       if(errs.size){
         log('Google hata döndürdü: '+[...errs].map(([m,c])=>`${c} parça: ${m}`).join(' | '),'err');
-        if([...errs.keys()].some(m=>INVALID.test(m)))S.ttsTried=[...new Set([...(S.ttsTried||[]),job.variant||'full'])];
+        if([...errs.keys()].some(m=>INVALID.test(m)))S.ttsTried=[...new Set([...(S.ttsTried||[]),job.variant||'full'])];S.ttsTest=null;
       }
       job.done=true;
     }else if(isBad(r,st)){
