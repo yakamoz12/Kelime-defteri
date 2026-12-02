@@ -321,17 +321,28 @@ function lockOff(){try{wl?.release()}catch{}wl=null}
 
 async function run(fn){
   if(busy)return;busy=true;render();await lockOn();
-  try{await fn()}catch(e){console.error(e);log(e?.message||String(e),'err')}
+  try{await fn()}catch(e){console.error(e);const m=e?.message||String(e);log(/^(Load failed|Failed to fetch|NetworkError)/i.test(m)?`Bağlantı koptu (${m}). İnternetini kontrol edip “Durumu kontrol et”e yeniden bas; kaldığı yerden devam eder.`:m,'err')}
   finally{busy=false;lockOff();prog(null);await save();render()}
 }
 
 /* ---------- Google API ---------- */
-async function api(path,body){
+async function fetchText(url,opt,what,tries=3){
+  let last;
+  for(let a=1;a<=tries;a++){
+    let r;
+    try{r=await fetch(url,opt)}catch(e){last=Error(`${what}: Google’a bağlanılamadı (${e.message}).`);last.net=true}
+    if(r){
+      try{return {r,txt:await r.text()}}
+      catch(e){last=Error(`${what}: indirme yarıda kesildi (${e.message}).`);last.net=true;last.body=true}
+    }
+    if(a<tries){setStatus(`${what}: bağlantı koptu, yeniden deneniyor (${a+1}/${tries})…`,'err');await sleep(a*3000)}
+  }
+  throw last;
+}
+async function api(path,body,what='Google isteği'){
   const opt={method:body===undefined?'GET':'POST',headers:{'x-goog-api-key':key()}};
   if(body!==undefined){opt.headers['Content-Type']='application/json';opt.body=JSON.stringify(body)}
-  let r;
-  try{r=await fetch(BASE+path,opt)}catch(e){const err=Error('Bağlantı kurulamadı. İnternetini kontrol et. ('+e.message+')');err.net=true;throw err}
-  const txt=await r.text();let j;
+  const {r,txt}=await fetchText(BASE+path,opt,what,body===undefined?3:1);let j;
   try{j=txt?JSON.parse(txt):{}}catch{const err=Error('Google’dan okunamayan yanıt geldi ('+r.status+').');err.http=r.status;throw err}
   if(!r.ok){const err=Error('Google API '+r.status+': '+(j.error?.message||'bilinmeyen hata'));err.http=r.status;throw err}
   return j;
@@ -354,10 +365,10 @@ async function batchRows(r){
   for(const x of c){const y=x?.inlinedResponses;if(!y)continue;if(Array.isArray(y))return y;if(Array.isArray(y.inlinedResponses))return y.inlinedResponses}
   const file=c.map(x=>x?.responsesFile||x?.fileName).find(Boolean);
   if(file){
-    const res=await fetch(DL+file+':download?alt=media',{headers:{'x-goog-api-key':key()}});
+    const {r:res,txt}=await fetchText(DL+file+':download?alt=media',{headers:{'x-goog-api-key':key()}},'Sonuç dosyası');
     if(!res.ok)throw Error('Sonuç dosyası indirilemedi ('+res.status+').');
     const rows=[];let bad=0;
-    for(const line of (await res.text()).split('\n')){if(!line.trim())continue;try{rows.push(JSON.parse(line))}catch{bad++}}
+    for(const line of txt.split('\n')){if(!line.trim())continue;try{rows.push(JSON.parse(line))}catch{bad++}}
     if(bad)log(`Sonuç dosyasında ${bad} satır okunamadı; o parçalar başarısız sayılacak.`,'err');
     return rows;
   }
@@ -604,7 +615,8 @@ async function refreshScripts(){
   const pending=S.scriptJobs.filter(j=>!j.done);
   for(const job of pending){
     setStatus('Senaryo işi sorgulanıyor…');
-    const r=await api(job.name),st=bState(r);job.state=st;
+    let r;try{r=await api(job.name,undefined,'Senaryo işi')}catch(e){if(e.http===401||e.http===403)throw e;job.lastErr=e.message;log(e.message+' Sonraki kontrolde yeniden denenecek.','err');continue}
+    const st=bState(r);job.state=st;job.lastErr='';
     if(isOk(r,st)){
       const rows=await batchRows(r),seen=new Set();
       for(const row of rows){
@@ -773,10 +785,13 @@ async function acceptAudio(p,resp,cid){
   if(p.words&&sec<p.words/WPM*60*.4)log(`${p.id}: ses beklenenden kısa, dinleyip kontrol et.`,'err');
 }
 async function refreshTTS(){
-  const pending=S.ttsJobs.filter(j=>!j.done);
+  const pending=S.ttsJobs.filter(j=>!j.done).sort((a,b)=>(a.fails||0)-(b.fails||0));
+  let netFails=0,okJobs=0;
   for(const [n,job] of pending.entries()){
+    if(netFails>=3&&!okJobs){log('Üst üste 3 iş indirilemedi; internet bağlantını kontrol et ve “Durumu kontrol et”e yeniden bas.','err');break}
     setStatus(`Ses işleri sorgulanıyor: ${n+1}/${pending.length}`);
-    const r=await api(job.name),st=bState(r);job.state=st;
+    try{
+    const r=await api(job.name,undefined,`${n+1}. iş (${job.keys[0]||'?'}…)`),st=bState(r);job.state=st;
     if(isOk(r,st)){
       const rows=await batchRows(r),seen=new Set(),errs=new Map();
       for(const row of rows){
@@ -795,6 +810,12 @@ async function refreshTTS(){
       job.done=true;
       for(const k of job.keys){const p=findPart(k);if(p&&!p.audio){p.job=null;p.err='iş '+stateTR(st)}}
       log('Bir ses işi tamamlanamadı ('+stateTR(st)+').','err');
+    }
+    job.fails=0;job.lastErr='';okJobs++;
+    }catch(e){
+      if(e.http===401||e.http===403)throw e;
+      job.fails=(job.fails||0)+1;job.lastErr=e.message;if(e.net)netFails++;
+      log(e.message+' Bu iş atlandı, sonraki kontrolde yeniden denenecek.','err');
     }
     prog((n+1)/pending.length);await save();render();
   }
@@ -938,6 +959,8 @@ function renderS5(){
     h+=`<div class="card"><b>Hata nedeni</b>${Object.entries(reasons).map(([m,c])=>`<small class="hint" style="display:block;margin-top:6px">${c} parça: ${esc(m)}</small>`).join('')}</div>`;
   }
   if(S.ttsTest)h+=`<div class="card"><b>Ses ayarı testi</b>${S.ttsTest.results.map(r=>`<div class="lesson"><div class="grow">${esc(r.label)}${r.ok?'':`<small>${esc(r.msg)}</small>`}</div><span class="badge ${r.ok?'ok':'err'}">${r.ok?'Çalışıyor':'Hata'}</span></div>`).join('')}${S.ttsTest.size?`<p class="hint">${esc(S.ttsTest.size)}</p>`:''}${S.ttsTest.verdict?`<p style="margin:8px 0 0"><b>${esc(S.ttsTest.verdict)}</b></p>`:''}</div>`;
+  const stuck=S.ttsJobs.filter(j=>!j.done&&j.lastErr);
+  if(stuck.length)h+=`<div class="note">${stuck.length} işin sonucu indirilemedi; bu işlerdeki sesler Google’da hazır olabilir, kaybolmadı. Wi-Fi’de, ekranı açık tutup “Durumu kontrol et”e bas.<small class="hint" style="display:block;margin-top:6px">${esc(stuck[0].lastErr)}</small></div>`;
   const ready=S.lessons.map((l,i)=>({l,i,ps:(l.parts||[]).filter(p=>p.turns?.length||p.audio)})).filter(x=>x.ps.some(p=>p.audio));
   if(ready.length){
     h+=`<div class="card"><b>Gelen sesler</b>${ready.map(({l,i,ps})=>{
