@@ -181,7 +181,7 @@ audio{width:100%;margin:10px 0 6px}
   <section class="step" data-s="6" hidden>
     <h2>Dersleri dinle ve indir</h2>
     <p class="lead">Her ders tek bir ses dosyası olarak hazırlanır.</p>
-    <div id="dlBox" class="card"></div>
+    <div id="dlBox"></div>
   </section>
 </main>
 
@@ -853,6 +853,35 @@ async function playPart(id){
   a.onerror=()=>log(`${id} çalınamadı (biçim: ${r.fmt}, ${r.rate} Hz). Bana bu mesajı gönder.`,'err');
   try{await a.play()}catch{}
 }
+const lessonDone=l=>(l.parts||[]).length>0&&l.parts.every(p=>p.audio);
+const doneLessons=()=>S.lessons.map((l,i)=>lessonDone(l)?i:-1).filter(i=>i>=0);
+let allPrep=null;
+function allBoxHTML(){
+  const done=doneLessons(),total=S.lessons.filter(l=>(l.parts||[]).length).length;
+  if(!done.length)return '';
+  const sec=done.reduce((a,i)=>a+S.lessons[i].parts.reduce((b,p)=>b+(p.sec||0),0),0);
+  const miss=total-done.length;
+  return `<div class="card"><b>Tüm dersler tek dosyada</b><small class="hint" style="display:block;margin:4px 0 0">${done.length}/${total} ders hazır, toplam ${fmtDur(sec/60)}, yaklaşık ${Math.round(sec*8/1024)} MB.${miss?` Eksik ${miss} ders dosyaya girmez; hepsi gelince yeniden yapabilirsin.`:''} Dersler sırayla, aralarında kısa bir sessizlikle birleştirilir.</small><div id="allSlot"></div>${allPrep&&allPrep.dataset.count==String(done.length)?'':`<div class="row"><button data-act="all">Tümünü tek dosya yap</button></div>`}</div>`;
+}
+async function prepAll(){
+  const done=doneLessons();if(!done.length)throw Error('Henüz tamamlanmış ders yok.');
+  const rate=(await audioGet(S.lessons[done[0]].parts[0].id)).rate||24000;
+  const gap=hasLame()&&MP3_RATES.includes(rate)?await encodeMp3(new Uint8Array(Math.round(rate*1.5)*2),rate):null;
+  const pieces=[];
+  for(const [k,i] of done.entries()){
+    setStatus(`Birleştiriliyor: ${k+1}/${done.length}. ders`);
+    const {blob,ext}=await lessonBlob(i);
+    if(ext!=='mp3')throw Error('Bazı sesler MP3’e çevrilemedi. Sayfayı yenileyip tekrar dene.');
+    if(k&&gap)pieces.push(gap);pieces.push(blob);await sleep(0);
+  }
+  const blob=new Blob(pieces,{type:'audio/mpeg'}),url=URL.createObjectURL(blob);
+  const book=(S.book?.name||'Kitap').replace(/\.pdf$/i,'').replace(/[\\/:*?"<>|]/g,'').slice(0,60);
+  const name=`${book} - ${done.length===S.lessons.length?'Tüm dersler':done.length+' ders'}.mp3`;
+  if(allPrep)URL.revokeObjectURL(allPrep.dataset.url);
+  allPrep=document.createElement('div');allPrep.dataset.url=url;allPrep.dataset.count=String(done.length);
+  allPrep.innerHTML=`<audio controls preload="metadata" src="${url}"></audio><a class="save" href="${url}" download="${esc(name)}">Dosyayı kaydet (${(blob.size/1048576).toFixed(0)} MB)</a>`;
+  log(`${name} hazır. “Dosyayı kaydet”e bas.`,'ok');
+}
 async function prep(i){
   const l=S.lessons[i];setStatus(`${i+1}. ders hazırlanıyor…`);
   const {blob,ext}=await lessonBlob(i);
@@ -963,6 +992,7 @@ function renderS5(){
   if(stuck.length)h+=`<div class="note">${stuck.length} işin sonucu indirilemedi; bu işlerdeki sesler Google’da hazır olabilir, kaybolmadı. Wi-Fi’de, ekranı açık tutup “Durumu kontrol et”e bas.<small class="hint" style="display:block;margin-top:6px">${esc(stuck[0].lastErr)}</small></div>`;
   const ready=S.lessons.map((l,i)=>({l,i,ps:(l.parts||[]).filter(p=>p.turns?.length||p.audio)})).filter(x=>x.ps.some(p=>p.audio));
   if(ready.length){
+    if(doneLessons().length>1)h+=allBoxHTML();
     h+=`<div class="card"><b>Gelen sesler</b>${ready.map(({l,i,ps})=>{
       const got=ps.filter(p=>p.audio),done=got.length===ps.length,sec=got.reduce((a,p)=>a+(p.sec||0),0);
       return `<div class="lesson"><div class="grow"><b>${i+1}. ${esc(l.title)}</b><small>${done?'Tamamı geldi, ':''}${got.length}/${ps.length} parça, ${fmtDur(sec/60)}</small>
@@ -973,17 +1003,19 @@ function renderS5(){
   h+=`<p class="hint">Son kontrol: ${lastCheckText()}</p>`;
   $('ttsBox').innerHTML=h;
   for(const [i,el] of preps){const s=$('s5slot'+i);if(s)s.append(el)}
+  if(allPrep&&$('allSlot'))$('allSlot').append(allPrep);
   if(partPlayer&&$('pp'+partPlayer.dataset.lesson))$('pp'+partPlayer.dataset.lesson).append(partPlayer);
   $('testT').hidden=!(failed&&!pend&&invalid);
   $('retryT').hidden=!(failed&&!pend&&(!invalid||cand));
 }
 function renderS6(){
-  $('dlBox').innerHTML=S.lessons.map((l,i)=>{
+  $('dlBox').innerHTML=allBoxHTML()+S.lessons.map((l,i)=>{
     const ps=(l.parts||[]).filter(p=>p.turns?.length||p.audio);if(!ps.length)return '';
     const got=ps.filter(p=>p.audio).length,done=got===ps.length&&(l.parts||[]).every(p=>p.audio),sec=ps.reduce((a,p)=>a+(p.sec||0),0);
     return `<div class="lesson"><div class="grow"><b>${i+1}. ${esc(l.title)}</b><small>${done?fmtDur(sec/60):`${got}/${ps.length} parça hazır`}</small><div id="slot${i}"></div></div>${done&&!preps.has(i)?`<button class="secondary" data-act="prep" data-i="${i}">Dinle / indir</button>`:''}</div>`;
-  }).join('')||'<p class="hint" style="margin:0">Henüz indirilecek ders yok.</p>';
+  }).join('').replace(/^(.+)$/s,'<div class="card">$1</div>')||'<p class="hint" style="margin:0">Henüz indirilecek ders yok.</p>';
   for(const [i,el] of preps){const s=$('slot'+i);if(s)s.append(el)}
+  if(allPrep&&$('allSlot'))$('allSlot').append(allPrep);
 }
 function renderLedger(){
   const g={};for(const x of S.ledger){const k=x.label.startsWith('Senaryo')?'Senaryolar':x.label.startsWith('Ses')?'Ses':'Ders planı';g[k]=(g[k]||0)+x.usd}
@@ -1041,13 +1073,14 @@ document.addEventListener('click',e=>{
   const b=e.target.closest('[data-act]');if(!b)return;
   const i=+b.dataset.i;
   if(b.dataset.act==='part'){playPart(b.dataset.id).catch(err=>log(err.message,'err'));return}
-  if(b.dataset.act==='prep'&&busy){
-    if(prepping)return;prepping=true;
-    prep(i).catch(err=>log(err.message,'err')).finally(()=>{prepping=false;render()});return;
+  if((b.dataset.act==='prep'||b.dataset.act==='all')&&busy){
+    if(prepping)return;prepping=true;b.disabled=true;
+    (b.dataset.act==='all'?prepAll():prep(i)).catch(err=>log(err.message,'err')).finally(()=>{prepping=false;render()});return;
   }
   if(busy)return;
   if(b.dataset.act==='replan')run(async()=>{if(!confirm(`Plan yeniden çıkarılsın mı? Maliyeti yaklaşık ${tl(planEst())}.`))return;S.planned=false;render();await analyze()});
   if(b.dataset.act==='prep')run(()=>prep(i));
+  if(b.dataset.act==='all')run(prepAll);
 });
 $('pdf').onchange=()=>{
   const f=$('pdf').files[0];if(!f)return;
